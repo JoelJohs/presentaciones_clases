@@ -1,0 +1,676 @@
+---
+title: "Estructuras de Control Repetitivo"
+moduleTitle: "5 - Programación I: Lógica Algorítmica y Python"
+topicTitle: "Tema 1: Lógica Computacional y Algoritmos"
+subtopicTitle: "Ciclos while y for, Contadores, Acumuladores y Centinelas"
+semana: 19
+fecha: "14-11-2026"
+published: true
+description: "Aprende a programar repeticiones con ciclos while y for. Traza flechas de retorno en diagramas de flujo, opera contadores y acumuladores, y escribe scripts en Python con range() y centinelas."
+duration: 240
+objectives:
+  - "Comprender la ejecución iterativa y la anatomía de un bucle"
+  - "Diferenciar ciclos indeterminados (while) de ciclos determinados (for)"
+  - "Implementar contadores y acumuladores en memoria"
+  - "Trazar diagramas de flujo con retorno al rombo de decisión"
+  - "Escribir pseudocódigo estructurado con MIENTRAS y PARA"
+  - "Verificar algoritmos iterativos con pruebas de escritorio"
+  - "Detener bucles infinitos en la terminal con Ctrl + C"
+  - "Manejar la función range() con inicio, fin y paso"
+  - "Traducir algoritmos de libreta a scripts en Python"
+  - "Controlar ciclos interactivos mediante valores centinela"
+---
+
+import { Icon } from "astro-icon/components";
+
+# Estructuras de Control Repetitivo
+
+Los algoritmos secuenciales ejecutan cada instrucción una sola vez hacia abajo. Las estructuras repetitivas permiten evaluar una condición y reejecutar un bloque de instrucciones varias veces sin duplicar líneas de código.
+
+---
+
+## 1. El Problema del Repetidor y la Iteración <Icon name="lucide:repeat" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Un banco calcula intereses para 50,000 cuentas de ahorro. Un videojuego actualiza la posición de 1,000 proyectiles por segundo. Si copias y pegas la misma instrucción miles de veces, saturas el archivo y multiplicas los errores de mantenimiento. Un ciclo resuelve estas tareas repitiendo un bloque de código controlado por condiciones.
+
+### Concepto de iteración
+
+Una **iteración** es una vuelta completa del ciclo.
+
+- **Primera iteración:** El programa entra al bloque con los valores iniciales de memoria.
+- **Iteración final:** La condición evalúa a `False` y la ejecución continúa con las instrucciones posteriores al ciclo.
+
+> [!NOTE]
+> La computadora repite instrucciones a gran velocidad. Tu tarea como programador consiste en definir el punto de arranque, la operación que cambia en cada vuelta y el punto exacto de parada.
+
+---
+
+## 2. Modelos de Repetición: Indeterminado vs Determinado <Icon name="lucide:git-compare" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Existen dos formas de estructurar una repetición:
+
+### Ciclo Indeterminado (`MIENTRAS` / `while`)
+
+- **Analogía:** *"Mientras tengas hambre, come un taco."*
+- Desconoces el número total de repeticiones antes de iniciar. El ciclo depende de una condición lógica que cambia durante la ejecución.
+- **Casos de uso:** Solicitar una contraseña hasta que sea correcta, mantener activo el menú de un programa o procesar datos de red hasta que se cierre la conexión.
+
+### Ciclo Determinado (`PARA` / `for`)
+
+- **Analogía:** *"Para cada uno de los 10 platos en la mesa, lávalo."*
+- Conoces la cantidad exacta de repeticiones antes de procesar el primer elemento.
+- **Casos de uso:** Generar una tabla de multiplicar del 1 al 10, calcular el promedio de 5 notas o aplicar un cálculo a los 12 meses de un año.
+
+### Comparación de estructuras
+
+<table>
+  <thead>
+    <tr>
+      <th>Criterio</th>
+      <th>Ciclo Indeterminado (<code>MIENTRAS</code> / <code>while</code>)</th>
+      <th>Ciclo Determinado (<code>PARA</code> / <code>for</code>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Conocimiento previo de vueltas</strong></td>
+      <td>No. Depende de eventos durante la ejecución.</td>
+      <td>Sí. Se define con un rango o colección.</td>
+    </tr>
+    <tr>
+      <td><strong>Condición de parada</strong></td>
+      <td>La expresión booleana pasa a <code>False</code>.</td>
+      <td>Se completan los elementos del rango.</td>
+    </tr>
+    <tr>
+      <td><strong>Error común</strong></td>
+      <td>Bucle infinito si la condición no cambia.</td>
+      <td>Error de límite por exclusión del último número.</td>
+    </tr>
+    <tr>
+      <td><strong>Aplicación principal</strong></td>
+      <td>Validaciones de entrada y valores centinela.</td>
+      <td>Recorridos de series y colecciones finitas.</td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
+## 3. Contadores vs. Acumuladores: Cajas en Memoria <Icon name="lucide:layers" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Los bucles utilizan dos patrones de variables para registrar operaciones:
+
+### Contador
+
+- **Función:** Registra cuántas veces ocurre un evento o cuántas vueltas completa el ciclo.
+- **Modificación:** Suma o resta un valor constante, usualmente 1.
+- **En pseudocódigo:** `contador <- contador + 1`
+- **En Python:** `contador += 1`
+
+### Acumulador
+
+- **Función:** Almacena sumas de cantidades variables, como los artículos en una cuenta comercial.
+- **Modificación:** Suma valores distintos en cada vuelta.
+- **En pseudocódigo:** `acumulado <- acumulado + valor_leido`
+- **En Python:** `acumulado += valor_leido`
+
+### Diferencias técnicas
+
+<table>
+  <thead>
+    <tr>
+      <th>Propiedad</th>
+      <th>Contador</th>
+      <th>Acumulador</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Incremento por vuelta</strong></td>
+      <td>Cantidad fija (ej. <code>+ 1</code>).</td>
+      <td>Cantidad variable (ej. <code>+ deposito</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>Dato que responde</strong></td>
+      <td>¿Cuántos registros van?</td>
+      <td>¿Cuánto suma el total acumulado?</td>
+    </tr>
+    <tr>
+      <td><strong>Valor inicial</strong></td>
+      <td><code>0</code></td>
+      <td><code>0.0</code></td>
+    </tr>
+  </tbody>
+</table>
+
+> [!IMPORTANT]
+> Inicializa contadores y acumuladores **antes de entrar al ciclo**. Si escribes `contador <- 0` o `acumulado <- 0` dentro del bloque, el valor volverá a cero en cada vuelta y perderás los datos acumulados.
+
+---
+
+## 4. Anatomía de un Ciclo y el Rombo con Retorno <Icon name="lucide:git-fork" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Los diagramas de flujo representan bucles con el **rombo de decisión**. La rama verdadera (`SÍ`) ejecuta el bloque y dirige su flecha hacia la línea superior del rombo para evaluar la condición otra vez.
+
+### Las tres piezas de un ciclo
+
+Un bucle necesita tres instrucciones para funcionar:
+
+1. **Inicialización:** Define el valor de arranque de la variable de control antes de entrar al ciclo.
+2. **Condición de permanencia:** Expresión lógica evaluada en el rombo. Si resulta `True`, ejecuta la iteración; si resulta `False`, sale del ciclo.
+3. **Actualización:** Instrucción dentro del bloque que modifica la variable de control para alcanzar la condición de parada.
+
+### Esquema de flujo
+
+```text
+       [ Entrada ]
+            │
+            ▼
+     ┌─────────────┐
+     │ contador<-1 │   <-- 1. Inicialización
+     └──────┬──────┘
+            │◄────────────────────────┐
+            ▼                         │
+     /      ?      \                  │  (Flecha de retorno)
+    < contador <= 5 >── SÍ ──────┐    │
+     \             /             ▼    │
+            │ NO          ┌──────────────┐
+            │             │MOSTRAR vuelta│
+            │             ├──────────────┤
+            │             │contador<-c+1 │ <-- 3. Actualización
+            │             └──────┬───────┘
+            ▼                    └────┘
+       [ Salida ]
+```
+
+### Plantilla en pseudocódigo
+
+```text
+contador <- 1
+MIENTRAS contador <= 5 HACER
+    MOSTRAR "Vuelta número: " + contador
+    contador <- contador + 1
+FIN MIENTRAS
+MOSTRAR "Ciclo terminado."
+```
+
+---
+
+## 5. Reto de Libreta 1: La Alcancía Inteligente <Icon name="lucide:piggy-bank" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Traza el diagrama de flujo con flecha de retorno y copia el pseudocódigo en tu libreta.
+
+### Problema
+
+Un estudiante ahorra para comprar audífonos de `$850.00`.
+
+Diseña un algoritmo que:
+1. Establezca la meta en `$850.00`.
+2. Solicite el depósito diario (`LEER deposito`).
+3. Sume el monto al acumulador y sume un día al contador.
+4. Repita la captura **mientras** el dinero acumulado sea menor a `850.0`.
+5. Muestre el total reunido y el número de días requeridos al alcanzar la meta.
+
+### Pseudocódigo
+
+```text
+INICIO
+    meta <- 850.0
+    acumulado <- 0.0
+    dias <- 0
+    
+    MIENTRAS acumulado < meta HACER
+        MOSTRAR "¿Cuánto ahorraste hoy?"
+        LEER deposito
+        acumulado <- acumulado + deposito
+        dias <- dias + 1
+    FIN MIENTRAS
+    
+    MOSTRAR "Meta alcanzada. Total reunido: $" + acumulado
+    MOSTRAR "Días necesarios: " + dias
+FIN
+```
+
+> [!TIP]
+> Revisa la condición `acumulado < meta`. Cuando `acumulado` alcanza o supera `850.0`, la comparación evalúa a `False` y detiene el bucle.
+
+---
+
+## 6. Prueba de Escritorio: Simulación de la Alcancía <Icon name="lucide:table" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Comprueba la lógica de tu algoritmo con una prueba de escritorio en papel antes de programar.
+
+### Caso de prueba: tres depósitos sucesivos
+
+Simula el comportamiento con depósitos de `$300.00`, `$400.00` y `$250.00`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Paso</th>
+      <th><code>acumulado</code></th>
+      <th><code>meta</code></th>
+      <th>Condición (<code>acumulado &lt; meta</code>)</th>
+      <th><code>deposito</code></th>
+      <th><code>dias</code></th>
+      <th>Salida en pantalla</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Inicio</td>
+      <td><code>0.0</code></td>
+      <td><code>850.0</code></td>
+      <td>-</td>
+      <td>-</td>
+      <td><code>0</code></td>
+      <td>Variables inicializadas</td>
+    </tr>
+    <tr>
+      <td>Vuelta 1</td>
+      <td><code>0.0</code></td>
+      <td><code>850.0</code></td>
+      <td><code>0.0 &lt; 850.0</code> (<strong>True</strong>)</td>
+      <td><code>300.0</code></td>
+      <td><code>1</code></td>
+      <td>"¿Cuánto ahorraste hoy?"</td>
+    </tr>
+    <tr>
+      <td>Retorno 1</td>
+      <td><code>300.0</code></td>
+      <td><code>850.0</code></td>
+      <td>-</td>
+      <td>-</td>
+      <td><code>1</code></td>
+      <td>Regresa al rombo</td>
+    </tr>
+    <tr>
+      <td>Vuelta 2</td>
+      <td><code>300.0</code></td>
+      <td><code>850.0</code></td>
+      <td><code>300.0 &lt; 850.0</code> (<strong>True</strong>)</td>
+      <td><code>400.0</code></td>
+      <td><code>2</code></td>
+      <td>"¿Cuánto ahorraste hoy?"</td>
+    </tr>
+    <tr>
+      <td>Retorno 2</td>
+      <td><code>700.0</code></td>
+      <td><code>850.0</code></td>
+      <td>-</td>
+      <td>-</td>
+      <td><code>2</code></td>
+      <td>Regresa al rombo</td>
+    </tr>
+    <tr>
+      <td>Vuelta 3</td>
+      <td><code>700.0</code></td>
+      <td><code>850.0</code></td>
+      <td><code>700.0 &lt; 850.0</code> (<strong>True</strong>)</td>
+      <td><code>250.0</code></td>
+      <td><code>3</code></td>
+      <td>"¿Cuánto ahorraste hoy?"</td>
+    </tr>
+    <tr>
+      <td>Retorno 3</td>
+      <td><code>950.0</code></td>
+      <td><code>850.0</code></td>
+      <td>-</td>
+      <td>-</td>
+      <td><code>3</code></td>
+      <td>Regresa al rombo</td>
+    </tr>
+    <tr>
+      <td>Evaluación 4</td>
+      <td><code>950.0</code></td>
+      <td><code>850.0</code></td>
+      <td><code>950.0 &lt; 850.0</code> (<strong>False</strong>)</td>
+      <td>-</td>
+      <td><code>3</code></td>
+      <td>Sale del ciclo</td>
+    </tr>
+    <tr>
+      <td>Fin</td>
+      <td><code>950.0</code></td>
+      <td><code>850.0</code></td>
+      <td>-</td>
+      <td>-</td>
+      <td><code>3</code></td>
+      <td>"Meta alcanzada. Total: $950.0"</td>
+    </tr>
+  </tbody>
+</table>
+
+El ciclo ejecuta tres iteraciones y preserva la suma de cada depósito.
+
+---
+
+## 7. Reto de Libreta 2: Tablas de Multiplicar <Icon name="lucide:calculator" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Una tabla de multiplicar tiene diez renglones fijos. Cuando conoces el número de repeticiones, usa la estructura `PARA`.
+
+### Problema
+
+Solicita al usuario un número entero (ejemplo: `7`) y genera su tabla del `1` al `10` con formato descriptivo (`7 x 1 = 7`, `7 x 2 = 14`, ..., `7 x 10 = 70`).
+
+### Pseudocódigo con estructura PARA
+
+```text
+INICIO
+    MOSTRAR "¿De qué número deseas la tabla?"
+    LEER numero
+    
+    PARA i <- 1 HASTA 10 HACER
+        resultado <- numero * i
+        MOSTRAR numero + " x " + i + " = " + resultado
+    FIN PARA
+    
+    MOSTRAR "Tabla completada."
+FIN
+```
+
+### Comportamiento de la variable de control `i`
+
+En la estructura `PARA`:
+- La variable `i` arranca en `1`.
+- El ciclo incrementa `i` en `1` al terminar cada vuelta sin requerir una instrucción manual.
+- El ciclo concluye al procesar el valor `10`.
+
+### Prueba de escritorio (para `numero = 7`)
+
+<table>
+  <thead>
+    <tr>
+      <th>Iteración</th>
+      <th><code>numero</code></th>
+      <th>Variable <code>i</code></th>
+      <th>Operación</th>
+      <th><code>resultado</code></th>
+      <th>Salida producida</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td><code>7</code></td>
+      <td><code>1</code></td>
+      <td><code>7 * 1</code></td>
+      <td><code>7</code></td>
+      <td><code>7 x 1 = 7</code></td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><code>7</code></td>
+      <td><code>2</code></td>
+      <td><code>7 * 2</code></td>
+      <td><code>14</code></td>
+      <td><code>7 x 2 = 14</code></td>
+    </tr>
+    <tr>
+      <td>...</td>
+      <td><code>7</code></td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td><code>7</code></td>
+      <td><code>10</code></td>
+      <td><code>7 * 10</code></td>
+      <td><code>70</code></td>
+      <td><code>7 x 10 = 70</code></td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
+## 8. Al Silicio: Bucles Infinitos y Ctrl + C en Python <Icon name="lucide:flame" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Ejecuta un bucle infinito en tu computadora para aprender a detenerlo antes de escribir scripts de producción.
+
+### Provocar un bucle infinito
+
+Crea el archivo `infinito.py` en VS Code con este código:
+
+```python
+# bucle_infinito.py: Prueba de detención
+x = 1
+
+while x <= 5:
+    print("Atrapado en el bucle:", x)
+    # Falta la línea de actualización: x = x + 1
+```
+
+Ejecuta el archivo en la terminal:
+
+```bash
+python3 infinito.py
+```
+
+La terminal imprime líneas sin pausa porque `x` conserva el valor `1` y la condición `1 <= 5` nunca cambia a `False`.
+
+### Detener la ejecución: `Ctrl + C`
+
+Para recuperar el control de la terminal:
+
+1. Haz clic dentro de la ventana de la terminal.
+2. Presiona la combinación **`Ctrl + C`**.
+3. Python detiene el programa y muestra la excepción `KeyboardInterrupt`.
+
+> [!WARNING]
+> Un bucle infinito satura un núcleo del procesador. Cuando escribas un ciclo `while`, comprueba que el bloque contenga una instrucción que acerque la variable a la condición de parada.
+
+---
+
+## 9. Anatomía de range() y el Ciclo for en Python <Icon name="lucide:binary" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+En Python, `for` recorre secuencias numéricas generadas con la función `range()`.
+
+### Límite superior excluido
+
+La función `range(inicio, fin, paso)` genera números hasta `fin - 1`. El valor de `fin` nunca se incluye en el conteo.
+
+### Variantes de `range()`
+
+<table>
+  <thead>
+    <tr>
+      <th>Invocación</th>
+      <th>Comportamiento</th>
+      <th>Valores producidos</th>
+      <th>Total de vueltas</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>range(5)</code></td>
+      <td>Inicia en <code>0</code> y suma <code>1</code> hasta <code>5 - 1</code>.</td>
+      <td><code>0, 1, 2, 3, 4</code></td>
+      <td>5 vueltas</td>
+    </tr>
+    <tr>
+      <td><code>range(1, 11)</code></td>
+      <td>Inicia en <code>1</code> y suma <code>1</code> hasta <code>11 - 1</code>.</td>
+      <td><code>1, 2, 3, ..., 10</code></td>
+      <td>10 vueltas</td>
+    </tr>
+    <tr>
+      <td><code>range(0, 21, 2)</code></td>
+      <td>Inicia en <code>0</code> con saltos de <code>2</code> hasta <code>20</code>.</td>
+      <td><code>0, 2, 4, ..., 20</code></td>
+      <td>11 vueltas (pares)</td>
+    </tr>
+    <tr>
+      <td><code>range(10, 0, -1)</code></td>
+      <td>Inicia en <code>10</code> y resta <code>1</code> hasta <code>1</code>.</td>
+      <td><code>10, 9, 8, ..., 1</code></td>
+      <td>10 vueltas (regresivo)</td>
+    </tr>
+  </tbody>
+</table>
+
+### Asignaciones abreviadas
+
+Python incluye operadores abreviados para actualizar variables numéricas:
+
+- `contador += 1` equivale a `contador = contador + 1`
+- `total += precio` equivale a `total = total + precio`
+- `saldo -= retiro` equivale a `saldo = saldo - retiro`
+
+---
+
+## 10. Implementación en VS Code: alcancia.py y tablas.py <Icon name="lucide:code-2" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Escribe y prueba en tu computadora los dos algoritmos diseñados en papel.
+
+### Archivo 1: `alcancia.py`
+
+Crea el archivo `alcancia.py`:
+
+```python
+print("=== ALCANCÍA INTELIGENTE ===")
+meta = 850.0
+acumulado = 0.0
+dias = 0
+
+while acumulado < meta:
+    restante = meta - acumulado
+    print(f"Ahorrado: ${acumulado:.2f} | Falta: ${restante:.2f}")
+    
+    deposito = float(input("Monto a depositar hoy: $"))
+    
+    if deposito <= 0:
+        print("El depósito debe ser mayor a $0.00.\n")
+        continue
+        
+    acumulado += deposito
+    dias += 1
+    print("Depósito registrado.\n")
+
+print("------------------------------------------")
+print(f"Meta de ${meta:.2f} alcanzada.")
+print(f"Total acumulado: ${acumulado:.2f}")
+print(f"Aportaciones registradas: {dias}")
+```
+
+### Archivo 2: `tablas.py`
+
+Crea el archivo `tablas.py`:
+
+```python
+print("=== GENERADOR DE TABLAS DE MULTIPLICAR ===")
+numero = int(input("Ingresa un número entero: "))
+
+print(f"\n--- TABLA DEL {numero} ---")
+for i in range(1, 11):
+    resultado = numero * i
+    print(f"{numero} x {i:2d} = {resultado}")
+
+print("------------------------")
+print("Fin de la tabla.")
+```
+
+Ejecuta ambos scripts en la terminal integrada:
+
+```bash
+python3 alcancia.py
+python3 tablas.py
+```
+
+Comprueba que las salidas coincidan con las pruebas de escritorio de tu libreta.
+
+---
+
+## 11. Desafío Autónomo: Caja Registradora con Centinela <Icon name="lucide:shopping-cart" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Crea el archivo `caja_super.py` para procesar el cobro de productos en una tienda.
+
+### El patrón del valor centinela
+
+Un **valor centinela** es un dato de control que indica el fin de una lectura. En este programa, el usuario ingresa `0` para terminar el cobro.
+
+### Requisitos del script
+
+1. Inicializa un acumulador `total_cobro = 0.0` y un contador `cantidad_articulos = 0`.
+2. Lee el precio de cada artículo con `float(input(...))`.
+3. Si el precio ingresado es `0`, detén el ciclo.
+4. Si el precio es positivo, súmalo a `total_cobro` y suma 1 a `cantidad_articulos`.
+5. Si el usuario ingresa un número negativo, muestra un aviso sin alterar el total ni el contador.
+6. Al terminar el ciclo, imprime el total de artículos y el importe a cobrar.
+
+### Código de referencia
+
+```python
+print("=== CAJA REGISTRADORA ===")
+print("Ingresa el precio de cada artículo. Escribe '0' para cobrar.\n")
+
+total_cobro = 0.0
+cantidad_articulos = 0
+
+precio = float(input("Precio del artículo: $"))
+
+while precio != 0:
+    if precio < 0:
+        print("Error: El precio no puede ser negativo.")
+    else:
+        total_cobro += precio
+        cantidad_articulos += 1
+        
+    precio = float(input("Siguiente precio (0 para terminar): $"))
+
+print("\n========== TICKET ==========")
+print(f"Artículos cobrados: {cantidad_articulos}")
+print(f"Total a pagar:      ${total_cobro:.2f}")
+print("============================")
+```
+
+### Casos de prueba
+
+<table>
+  <thead>
+    <tr>
+      <th>Entradas</th>
+      <th>Artículos</th>
+      <th>Total</th>
+      <th>Resultado esperado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>45.50</code>, <code>12.00</code>, <code>89.90</code>, <code>0</code></td>
+      <td><code>3</code></td>
+      <td><code>$147.40</code></td>
+      <td>Procesa tres productos válidos.</td>
+    </tr>
+    <tr>
+      <td><code>0</code></td>
+      <td><code>0</code></td>
+      <td><code>$0.00</code></td>
+      <td>Finaliza sin registrar artículos.</td>
+    </tr>
+    <tr>
+      <td><code>25.00</code>, <code>-10.00</code>, <code>15.00</code>, <code>0</code></td>
+      <td><code>2</code></td>
+      <td><code>$40.00</code></td>
+      <td>Descarta el precio negativo y suma los positivos.</td>
+    </tr>
+  </tbody>
+</table>
+
+> [!NOTE]
+> En la Semana 20 guardarás cada precio en una lista en lugar de descartarlo tras sumarlo al acumulador.
+
+---
+
+## 12. Referencias <Icon name="lucide:book-marked" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Consulta estas fuentes para profundizar en estructuras repetitivas:
+
+- **"Metodología de la Programación: Algoritmos, Diagramas de Flujo y Programas" - Osvaldo Cairó:** Capítulo 4 (Estructuras Algorítmicas Repetitivas). Diagramas de flujo con retroceso y acumulación de variables.
+- **"Fundamentos de Programación: Algoritmos, Estructuras de Datos y Objetos" - Luis Joyanes Aguilar:** Capítulo 5 (Estructuras de Control II: Estructuras Repetitivas). Bucles por contador, centinela y banderas lógicas.
+- **"Automate the Boring Stuff with Python" - Al Sweigart:** Capítulo 2 (Flow Control). Bucles `while`, declaraciones `break` y `continue`, y `range()` con `for`.
+- **"Python Crash Course" - Eric Matthes:** Capítulo 4 (Working with Lists) y Capítulo 7 (User Input and while Loops). Patrones de salida por centinela y ciclos interactivos.

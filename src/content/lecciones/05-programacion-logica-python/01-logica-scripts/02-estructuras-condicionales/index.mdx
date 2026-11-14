@@ -21,15 +21,15 @@ import { Icon } from "astro-icon/components";
 
 # Estructuras de Control Condicional
 
-Tus primeros programas ejecutaban cada instrucción en orden secuencial sin desvíos. Con las estructuras condicionales, la computadora evalúa datos y selecciona qué camino de código ejecutar.
+Un programa secuencial ejecuta cada instrucción de principio a fin en una sola línea. Al incorporar estructuras condicionales, desvías el flujo de ejecución según los datos de entrada y el resultado de evaluaciones lógicas.
 
 ---
 
 ## 1. El Tipo Booleano y los Operadores de Comparación <Icon name="lucide:toggle-left" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
 
-Un booleano (`bool`) almacena solo uno de dos estados: `True` o `False`. Escribe estos valores con la primera letra mayúscula y sin comillas.
+Un tipo booleano (`bool`) representa uno de dos valores: `True` o `False`. Escribe ambos con mayúscula inicial y sin comillas.
 
-Una comparación formula una pregunta matemática a la máquina. El resultado siempre produce un valor booleano.
+Los operadores de comparación evalúan dos operandos y devuelven un valor booleano:
 
 <table>
   <thead>
@@ -81,7 +81,7 @@ Una comparación formula una pregunta matemática a la máquina. El resultado si
 </table>
 
 > [!IMPORTANT]
-> Un solo signo `=` guarda un dato en una variable. Dos signos `==` comparan dos datos para verificar si tienen el mismo valor.
+> El operador `=` asigna un valor a una variable. El operador `==` compara la igualdad entre dos expresiones.
 
 ---
 
@@ -103,84 +103,84 @@ Combina dos o más comparaciones usando operadores lógicos:
     <tr>
       <td><code>and</code></td>
       <td>Y lógico</td>
-      <td>Devuelve <code>True</code> solo si ambas condiciones son verdaderas.</td>
+      <td>Devuelve <code>True</code> cuando ambas condiciones son verdaderas.</td>
       <td><code>(10 &gt; 5) and (3 &lt; 1)</code></td>
       <td><code>False</code></td>
     </tr>
     <tr>
       <td><code>or</code></td>
       <td>O lógico</td>
-      <td>Devuelve <code>True</code> si al menos una condición es verdadera.</td>
+      <td>Devuelve <code>True</code> cuando al menos una condición es verdadera.</td>
       <td><code>(5 == 5) or (10 &gt; 20)</code></td>
       <td><code>True</code></td>
     </tr>
     <tr>
       <td><code>not</code></td>
       <td>Negación</td>
-      <td>Invierte el valor booleano. Convierte verdad en falsedad y viceversa.</td>
+      <td>Invierte el valor booleano: <code>True</code> pasa a ser <code>False</code> y <code>False</code> pasa a ser <code>True</code>.</td>
       <td><code>not (4 == 4)</code></td>
       <td><code>False</code></td>
     </tr>
   </tbody>
 </table>
 
-### Prueba de evaluación mental
+### Evaluación en Libreta
 
-Resuelve cada expresión en tu libreta antes de revisar el resultado:
+Resuelve cada expresión en tu libreta antes de verificar la respuesta:
 
-- `10 > 5` produce `True`.
-- `"gato" == "perro"` produce `False`.
-- `(7 >= 7) and (3 < 1)` produce `False` porque la segunda parte falla.
-- `(5 == 5) or (10 > 20)` produce `True` porque la primera parte cumple la condición.
+- `10 > 5` evalúa a `True`.
+- `"gato" == "perro"` evalúa a `False`.
+- `(7 >= 7) and (3 < 1)` evalúa a `False` porque `3 < 1` es falso.
+- `(5 == 5) or (10 > 20)` evalúa a `True` porque `5 == 5` es verdadero.
 
 ---
 
 ## 3. El Rombo de Decisión en Diagramas de Flujo <Icon name="lucide:git-fork" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
 
-El rombo representa una bifurcación en el flujo del algoritmo.
+El rombo de decisión divide el flujo de ejecución a partir de una condición lógica.
 
-### Reglas de dibujo
+### Reglas de diagramación
 
-1. Una flecha entra por la punta superior.
-2. Salen dos flechas: una por la punta derecha y otra por la punta inferior o izquierda.
-3. Etiqueta una flecha con `SÍ` y la otra flecha con `NO`. Ningún rombo tiene tres salidas.
+1. Una flecha entra por el vértice superior.
+2. Dos flechas salen del rombo: una por el vértice lateral y otra por el inferior.
+3. Etiqueta una salida con `SÍ` (o `V`) y la otra con `NO` (o `F`). Un rombo nunca tiene tres salidas.
 
-### Tres patrones de bifurcación
+### Patrones de bifurcación
 
-1. **Bifurcación simple:** Ejecuta un bloque de instrucciones si la condición se cumple. Si la condición resulta falsa, la línea de flujo salta el bloque y continúa el recorrido.
-2. **Bifurcación doble:** Divide la ejecución en dos caminos exclusivos. Un camino corre con `SÍ` y el camino opuesto corre con `NO`.
-3. **Bifurcación múltiple (cascada):** La rama del `NO` conecta con un nuevo rombo de decisión. Permite clasificar datos en tres o más rangos sucesivos.
+1. **Simple:** Ejecuta un bloque cuando la condición es verdadera. Si es falsa, continúa la secuencia sin ejecutar ese bloque.
+2. **Doble:** Establece dos caminos mutuamente excluyentes: uno cuando la condición es verdadera y otro cuando es falsa.
+3. **Múltiple (cascada):** Conecta la salida `NO` a un nuevo rombo de decisión para evaluar condiciones sucesivas.
 
 ---
 
-## 4. Estructura de Pseudocódigo Formal <Icon name="lucide:file-code" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+## 4. Estructura de Pseudocódigo <Icon name="lucide:file-code" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
 
-Escribe bifurcaciones en tu libreta con esta plantilla estructurada:
+Escribe bifurcaciones condicionales con esta estructura:
 
 ```text
 SI condicion_1 ENTONCES
-    // Instrucciones si condicion_1 es verdadera
+    // Instrucciones cuando condicion_1 es verdadera
 SINO SI condicion_2 ENTONCES
-    // Instrucciones si condicion_2 es verdadera
+    // Instrucciones cuando condicion_2 es verdadera
 SINO
-    // Instrucciones si ninguna condicion anterior se cumplio
+    // Instrucciones cuando ninguna condicion previa se cumple
 FIN SI
 ```
 
-### Reglas de escritura
+### Reglas de sintaxis
 
-- Agrega sangría en las instrucciones internas de cada bloque.
-- Coloca la condición después de las palabras `SI` o `SINO SI`.
-- La palabra `SINO` no lleva condición propia; captura todos los casos restantes.
-- Cierra cada bloque condicional con `FIN SI`.
+- Sangra las instrucciones dentro de cada bloque.
+- Escribe la condición directamente tras `SI` o `SINO SI`.
+- Omite condiciones en `SINO`: captura los casos no cubiertos por las ramas anteriores.
+- Delimita el final del bloque con `FIN SI`.
 
 ---
 
-## 5. La Prueba de Escritorio en Papel <Icon name="lucide:table" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+## 5. Prueba de Escritorio <Icon name="lucide:table" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
 
-La prueba de escritorio rastrea el valor de cada variable paso a paso. Detecta fallas lógicas antes de encender la computadora.
+La prueba de escritorio rastrea paso a paso los valores de las variables para verificar la lógica de un algoritmo antes de codificarlo.
 
-Traza una tabla en tu libreta con una columna por variable, una columna para la condición evaluada y una columna para el texto en pantalla.
+Traza una tabla en tu libreta con columnas para las variables de entrada, la condición evaluada, su resultado booleano y la salida producida.
 
 ### Ejemplo: Verificación de Mayoría de Edad
 
@@ -222,7 +222,7 @@ Prueba este algoritmo con tres valores de entrada: `17`, `18` y `19`.
 </table>
 
 > [!TIP]
-> Prueba siempre con valores límite. En una condición con `>=`, el número exacto del corte (en este caso `18`) comprueba si el operador incluye o excluye el límite.
+> Prueba valores en los límites de cada condición. Para `>=`, evalúa el valor exacto del umbral (`18`) para comprobar si el operador incluye o excluye el número frontera.
 
 ---
 
@@ -367,35 +367,43 @@ FIN
 
 ---
 
-## 8. Python al Silicio: Indentación y Trampas de Código <Icon name="lucide:alert-triangle" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+## 8. Sintaxis en Python: Sangría y Errores de Flujo <Icon name="lucide:alert-triangle" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
 
-Python utiliza sangría obligatoria de 4 espacios y dos puntos `:` al final de cada encabezado condicional. No utiliza llaves ni palabras de cierre.
+Python estructura los bloques condicionales mediante sangría (4 espacios) y dos puntos `:` al final de cada cláusula (`if`, `elif`, `else`).
 
-### Trampa 1: Asignar en lugar de comparar
+### Error 1: Asignar en lugar de comparar
 
 ```python
-# ERROR: produce SyntaxError
+# Error: produce SyntaxError por usar asignación
 if edad = 18:
     print("Tienes 18")
 
-# CORRECTO: compara igualdad
+# Corrección: usa el operador de igualdad
 if edad == 18:
     print("Tienes 18")
 ```
 
-### Trampa 2: Orden erróneo en cascada
+### Error 2: Orden incorrecto en condiciones encadenadas
 
-Python evalúa condiciones de arriba hacia abajo. Al encontrar una expresión verdadera, ejecuta ese bloque y salta todo el resto del grupo condicional.
+Python evalúa las ramas en orden descendente. En cuanto una condición resulta `True`, ejecuta ese bloque y descarta todas las ramas posteriores.
 
 ```python
-# ERROR LÓGICO: 65 es mayor o igual a 12, por lo que nunca alcanza la tarifa de adulto mayor
+# Error lógico: 65 es mayor que 12, por lo que el bloque elif nunca se ejecuta
 if edad >= 12:
     print("Tarifa regular")
 elif edad >= 60:
     print("Tarifa adulto mayor")
 ```
 
-Para corregir el flujo, evalúa primero la condición más restrictiva o acota rangos con comparadores claros.
+Para corregir este caso, coloca la condición más restrictiva primero:
+
+```python
+# Corrección: evalúa primero la condición más restrictiva
+if edad >= 60:
+    print("Tarifa adulto mayor")
+elif edad >= 12:
+    print("Tarifa regular")
+```
 
 ---
 
@@ -432,20 +440,18 @@ Comprueba el script ingresando las edades de tu prueba de escritorio: `-3`, `10`
 
 ---
 
-## 10. Desafío Autónomo en PC: Calculadora de Descuentos <Icon name="lucide:percent" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+## 10. Reto Práctico: Calculadora de Descuentos <Icon name="lucide:percent" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
 
-Crea un script llamado `descuentos.py`. Resuelve el problema en tu computadora aplicando la estructura condicional adecuada.
+Crea el archivo `descuentos.py` y escribe un script que calcule el total a pagar según las siguientes reglas comerciales:
 
 ### Reglas comerciales
 
-Una tienda de abarrotes aplica descuentos según el total de la compra:
-
-- Compras menores a `$500.00`: `0%` de descuento. Paga el total completo.
+- Compras menores a `$500.00`: `0%` de descuento.
 - Compras desde `$500.00` hasta menos de `$1000.00`: `10%` de descuento (`total * 0.90`).
 - Compras de `$1000.00` o más: `20%` de descuento (`total * 0.80`).
 
 > [!WARNING]
-> Ordena las evaluaciones con cuidado. Si evalúas `>= 500` antes de `>= 1000`, una compra de `$1200.00` entrará al bloque del 10% y no recibirá el 20%.
+> Evalúa las condiciones en el orden correcto. Si colocas `>= 500` antes de `>= 1000`, una compra de `$1200.00` entrará al bloque del 10% sin alcanzar el 20%.
 
 ### Casos de prueba requeridos
 
