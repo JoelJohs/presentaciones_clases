@@ -1,0 +1,634 @@
+---
+title: "Estructuras de Datos: Listas"
+moduleTitle: "5 - Programación I: Lógica Algorítmica y Python"
+topicTitle: "Tema 2: Estructuras de Datos"
+subtopicTitle: "Arreglos, Índices Base Cero, Métodos y Recorrido Iterativo"
+semana: 20
+fecha: "28-11-2026"
+published: true
+description: "Almacena múltiples elementos en una sola colección ordenada. Domina los índices base cero y negativos, traza vectores en libreta y manipula listas en Python con append(), pop(), remove() y ciclos for."
+duration: 240
+objectives:
+  - "Comprender por qué las listas reemplazan decenas de variables independientes"
+  - "Representar arreglos unidimensionales en cuadrícula con índices base cero y negativos"
+  - "Identificar los límites válidos de una colección y prevenir errores fuera de rango"
+  - "Representar la creación, inserción, eliminación y recorrido de listas en diagramas y pseudocódigo"
+  - "Recorrer listas por índice y por elemento directo usando ciclos PARA y for"
+  - "Verificar algoritmos sobre listas mediante pruebas de escritorio en libreta"
+  - "Manipular listas en Python con len(), append(), insert(), pop() y remove()"
+  - "Combinar ciclos, condicionales y listas para calcular estadísticas y gestionar un carrito de compras"
+---
+
+import { Icon } from "astro-icon/components";
+
+# Estructuras de Datos: Listas
+
+En la caja registradora de la Semana 19 sumaste el precio de cada artículo a un acumulador y el programa descartó ese valor en la siguiente vuelta. Al terminar el cobro conocías el total, pero perdiste el detalle de cada producto. Una **lista** conserva todos esos datos en memoria bajo un solo nombre para que puedas consultarlos, modificarlos o recorrerlos cuando los necesites.
+
+---
+
+## 1. De Cajas Sueltas a Vagones de Tren <Icon name="lucide:train-front" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Imagina que debes guardar las calificaciones de 35 estudiantes, calcular el promedio del grupo y mostrar quiénes reprobaron. Si usas variables sueltas (`calif1`, `calif2`, ..., `calif35`), escribes decenas de líneas repetidas y cualquier cambio te obliga a editar cada variable a mano.
+
+Una **lista** (o arreglo unidimensional) agrupa varios valores en secuencia dentro de una misma variable. Piensa en un **pastillero semanal** o en un **tren de vagones numerados**: un solo tren lleva muchos compartimentos en orden, y ubicas cualquier carga por el número de su vagón.
+
+### Variables individuales vs. lista
+
+<table>
+  <thead>
+    <tr>
+      <th>Criterio</th>
+      <th>Variables sueltas</th>
+      <th>Lista (Arreglo)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Nombres en memoria</strong></td>
+      <td>Uno distinto por dato (<code>calif1</code>, <code>calif2</code>...).</td>
+      <td>Un solo nombre (<code>calificaciones</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>Recorrido con bucles</strong></td>
+      <td>Imposible iterar sobre nombres distintos.</td>
+      <td>Un ciclo recorre todos los elementos.</td>
+    </tr>
+    <tr>
+      <td><strong>Crecimiento</strong></td>
+      <td>Fijo al escribir el código.</td>
+      <td>Dinámico: agregas o quitas elementos en ejecución.</td>
+    </tr>
+    <tr>
+      <td><strong>Historial de datos</strong></td>
+      <td>Cada lectura sobrescribe el valor previo.</td>
+      <td>Conserva cada dato en su propia casilla.</td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
+## 2. Índices Base Cero e Índices Negativos <Icon name="lucide:hash" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Dibuja en tu libreta una barra horizontal dividida en 5 celdas con los valores `["Manzana", "Pan", "Leche", "Huevo", "Café"]`.
+
+En computación empiezas a contar posiciones desde **`0`**. El índice indica cuántos pasos te desplazas desde el inicio de la lista: el primer elemento está a `0` pasos del comienzo.
+
+```text
+Índice positivo:      0           1          2          3         4
+                 ┌──────────┬──────────┬──────────┬──────────┬──────────┐
+compras  ───────>│"Manzana" │  "Pan"   │ "Leche"  │ "Huevo"  │  "Café"  │
+                 └──────────┴──────────┴──────────┴──────────┴──────────┘
+Índice negativo:     -5          -4         -3         -2        -1
+```
+
+### Lectura por posición
+
+Python acepta índices negativos para leer desde el final hacia el principio. `compras[-1]` devuelve el último vagón sin importar cuántos elementos tenga la lista.
+
+<table>
+  <thead>
+    <tr>
+      <th>Expresión</th>
+      <th>Valor devuelto</th>
+      <th>Explicación</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>compras[0]</code></td>
+      <td><code>"Manzana"</code></td>
+      <td>Primer elemento (desplazamiento 0).</td>
+    </tr>
+    <tr>
+      <td><code>compras[2]</code></td>
+      <td><code>"Leche"</code></td>
+      <td>Tercer elemento de la secuencia.</td>
+    </tr>
+    <tr>
+      <td><code>compras[4]</code></td>
+      <td><code>"Café"</code></td>
+      <td>Último índice válido en una lista de 5 elementos.</td>
+    </tr>
+    <tr>
+      <td><code>compras[-1]</code></td>
+      <td><code>"Café"</code></td>
+      <td>Último elemento leyendo desde el final.</td>
+    </tr>
+    <tr>
+      <td><code>compras[-2]</code></td>
+      <td><code>"Huevo"</code></td>
+      <td>Penúltimo elemento.</td>
+    </tr>
+    <tr>
+      <td><code>compras[5]</code></td>
+      <td><strong>Error fuera de rango</strong></td>
+      <td>No existe una sexta casilla.</td>
+    </tr>
+  </tbody>
+</table>
+
+> [!IMPORTANT]
+> Una lista con `N` elementos tiene índices positivos válidos desde `0` hasta `N - 1`. Si intentas leer el índice `N`, el programa falla por acceso fuera de rango.
+
+---
+
+## 3. Operaciones Básicas en Diagramas y Pseudocódigo <Icon name="lucide:boxes" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Para trabajar con listas en diagramas de flujo usas los mismos símbolos que ya conoces:
+
+- **Rectángulo de Proceso:** Crear una lista vacía (`lista <- []`), agregar un elemento o eliminar una posición.
+- **Rombo de Decisión:** Controlar el ciclo `PARA` que recorre los índices de la lista.
+
+### Verbos estándar para tu libreta
+
+Usa estas cuatro operaciones en tu pseudocódigo:
+
+<table>
+  <thead>
+    <tr>
+      <th>Instrucción en pseudocódigo</th>
+      <th>Acción en memoria</th>
+      <th>Ejemplo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>lista &lt;- []</code></td>
+      <td>Crea una colección vacía (0 elementos).</td>
+      <td><code>playlist &lt;- []</code></td>
+    </tr>
+    <tr>
+      <td><code>AGREGAR elemento A lista</code></td>
+      <td>Engancha un nuevo vagón al final.</td>
+      <td><code>AGREGAR "Leche" A compras</code></td>
+    </tr>
+    <tr>
+      <td><code>ELIMINAR posicion DE lista</code></td>
+      <td>Quita el vagón en ese índice y recorre los demás a la izquierda.</td>
+      <td><code>ELIMINAR 1 DE compras</code></td>
+    </tr>
+    <tr>
+      <td><code>LONGITUD(lista)</code></td>
+      <td>Devuelve la cantidad total de elementos.</td>
+      <td><code>LONGITUD(compras)</code> retorna <code>5</code></td>
+    </tr>
+  </tbody>
+</table>
+
+> [!NOTE]
+> Cuando eliminas el elemento en el índice `1`, la casilla no queda vacía. Todos los elementos que estaban a su derecha se recorren una posición hacia la izquierda para cerrar el hueco.
+
+---
+
+## 4. Recorrido Iterativo con Bucles <Icon name="lucide:repeat" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Combinar una lista con un ciclo `PARA` te permite procesar cientos de datos con tres líneas de código. Tienes dos formas de leer una colección en pseudocódigo:
+
+### Forma 1: Recorrido por índice
+
+Úsala cuando necesites conocer o mostrar el número de posición de cada elemento.
+
+```text
+PARA i <- 0 HASTA LONGITUD(notas) - 1 HACER
+    MOSTRAR "Alumno " + i + ": " + notas[i]
+FIN PARA
+```
+
+### Forma 2: Recorrido por elemento directo
+
+Úsala cuando solo te interesa el valor guardado en cada casilla.
+
+```text
+PARA CADA nota EN notas HACER
+    MOSTRAR nota
+FIN PARA
+```
+
+### Cuándo elegir cada forma
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipo de recorrido</th>
+      <th>Qué tienes en cada vuelta</th>
+      <th>Cuándo conviene usarlo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Por índice (<code>i</code>)</strong></td>
+      <td>La posición <code>i</code> y el valor <code>notas[i]</code>.</td>
+      <td>Numerar elementos, modificar una casilla o comparar vecinos.</td>
+    </tr>
+    <tr>
+      <td><strong>Por elemento directo</strong></td>
+      <td>El valor de la casilla actual (<code>nota</code>).</td>
+      <td>Sumar totales, buscar un máximo o imprimir valores sin numeración.</td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
+## 5. Reto de Libreta 1: Playlist Dinámica <Icon name="lucide:list-music" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Dibuja en la cuadrícula de tu libreta las casillas de la lista con sus índices arriba (`0, 1, 2, 3`), escribe el pseudocódigo y ejecuta la prueba de escritorio.
+
+### Problema
+
+Crea una lista vacía llamada `playlist`. Pide al usuario 4 canciones una por una con un ciclo `PARA` y agrégalas a la lista. Muestra la lista completa, elimina la segunda canción (índice `1`), muestra la lista final y despliega cuántas canciones quedaron.
+
+### Pseudocódigo
+
+```text
+INICIO
+    playlist <- []
+    PARA i <- 1 HASTA 4 HACER
+        MOSTRAR "Ingresa el nombre de la canción " + i + ":"
+        LEER cancion
+        AGREGAR cancion A playlist
+    FIN PARA
+
+    MOSTRAR "Playlist original: " + playlist
+    ELIMINAR 1 DE playlist
+    MOSTRAR "Nueva playlist: " + playlist
+    MOSTRAR "Total de canciones: " + LONGITUD(playlist)
+FIN
+```
+
+### Prueba de escritorio en cuadrícula
+
+Supón que el usuario ingresa `"Bohemian"`, `"Thriller"`, `"Yellow"` y `"Numb"`. Traza cómo cambian los índices al ejecutar `ELIMINAR 1 DE playlist`:
+
+<table>
+  <thead>
+    <tr>
+      <th>Paso</th>
+      <th><code>i</code></th>
+      <th><code>cancion</code></th>
+      <th>Estado de <code>playlist</code></th>
+      <th><code>LONGITUD</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Inicio</td>
+      <td>-</td>
+      <td>-</td>
+      <td><code>[]</code></td>
+      <td><code>0</code></td>
+    </tr>
+    <tr>
+      <td>Vuelta 1</td>
+      <td><code>1</code></td>
+      <td><code>"Bohemian"</code></td>
+      <td><code>["Bohemian"]</code></td>
+      <td><code>1</code></td>
+    </tr>
+    <tr>
+      <td>Vuelta 2</td>
+      <td><code>2</code></td>
+      <td><code>"Thriller"</code></td>
+      <td><code>["Bohemian", "Thriller"]</code></td>
+      <td><code>2</code></td>
+    </tr>
+    <tr>
+      <td>Vuelta 3</td>
+      <td><code>3</code></td>
+      <td><code>"Yellow"</code></td>
+      <td><code>["Bohemian", "Thriller", "Yellow"]</code></td>
+      <td><code>3</code></td>
+    </tr>
+    <tr>
+      <td>Vuelta 4</td>
+      <td><code>4</code></td>
+      <td><code>"Numb"</code></td>
+      <td><code>["Bohemian", "Thriller", "Yellow", "Numb"]</code></td>
+      <td><code>4</code></td>
+    </tr>
+    <tr>
+      <td><code>ELIMINAR 1</code></td>
+      <td>-</td>
+      <td>-</td>
+      <td><code>["Bohemian", "Yellow", "Numb"]</code></td>
+      <td><code>3</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Observa el corrimiento: `"Yellow"` pasó del índice `2` al índice `1`, y `"Numb"` pasó del `3` al `2`.
+
+---
+
+## 6. Reto de Libreta 2: Analizador de Temperaturas <Icon name="lucide:thermometer" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Este ejercicio une las tres clases anteriores: variables, bucles y condicionales sobre una lista.
+
+### Problema
+
+Tienes las temperaturas registradas durante cinco días: `[24.5, 27.0, 22.1, 29.8, 26.4]`. Escribe un algoritmo que recorra la lista para calcular el **promedio semanal** y encontrar la **temperatura más alta** usando una comparación `SI` (sin funciones como `max()`).
+
+### Pseudocódigo
+
+```text
+INICIO
+    temperaturas <- [24.5, 27.0, 22.1, 29.8, 26.4]
+    suma <- 0.0
+    maxima <- temperaturas[0]
+
+    PARA CADA temp EN temperaturas HACER
+        suma <- suma + temp
+        SI temp > maxima ENTONCES
+            maxima <- temp
+        FIN SI
+    FIN PARA
+
+    promedio <- suma / LONGITUD(temperaturas)
+    MOSTRAR "Promedio semanal: " + promedio
+    MOSTRAR "Temperatura máxima: " + maxima
+FIN
+```
+
+### Prueba de escritorio
+
+Rastrea cada vuelta del ciclo en tu libreta y comprueba el cambio de `suma` y `maxima`:
+
+<table>
+  <thead>
+    <tr>
+      <th>Vuelta</th>
+      <th><code>temp</code></th>
+      <th><code>suma</code> (nueva)</th>
+      <th><code>temp &gt; maxima</code></th>
+      <th><code>maxima</code> (nueva)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Inicio</td>
+      <td>-</td>
+      <td><code>0.0</code></td>
+      <td>-</td>
+      <td><code>24.5</code></td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td><code>24.5</code></td>
+      <td><code>24.5</code></td>
+      <td><code>24.5 &gt; 24.5</code> (<strong>False</strong>)</td>
+      <td><code>24.5</code></td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><code>27.0</code></td>
+      <td><code>51.5</code></td>
+      <td><code>27.0 &gt; 24.5</code> (<strong>True</strong>)</td>
+      <td><code>27.0</code></td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><code>22.1</code></td>
+      <td><code>73.6</code></td>
+      <td><code>22.1 &gt; 27.0</code> (<strong>False</strong>)</td>
+      <td><code>27.0</code></td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td><code>29.8</code></td>
+      <td><code>103.4</code></td>
+      <td><code>29.8 &gt; 27.0</code> (<strong>True</strong>)</td>
+      <td><code>29.8</code></td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td><code>26.4</code></td>
+      <td><code>129.8</code></td>
+      <td><code>26.4 &gt; 29.8</code> (<strong>False</strong>)</td>
+      <td><code>29.8</code></td>
+    </tr>
+  </tbody>
+</table>
+
+Al salir del bucle calculas `129.8 / 5 = 25.96`. El promedio es `25.96 °C` y la temperatura máxima es `29.8 °C`.
+
+> [!TIP]
+> Inicializa `maxima <- temperaturas[0]` en lugar de `0`. Si todas las temperaturas fueran negativas (`[-5.0, -2.0, -8.5]`), empezar en `0` devolvería `0` como máximo aunque nunca existió en la lista.
+
+---
+
+## 7. Al Silicio: Provocando un IndexError en Python <Icon name="lucide:alert-triangle" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Abre VS Code, crea el archivo `error_indice.py` y provoca el error más común al trabajar con listas:
+
+```python
+juegos = ["Zelda", "Halo", "Minecraft"]
+print("Cantidad de elementos:", len(juegos))  # Imprime 3
+print("Último válido:", juegos[2])            # Imprime Minecraft
+print(juegos[3])                              # IndexError: list index out of range
+```
+
+Ejecuta el archivo en tu terminal:
+
+```bash
+python3 error_indice.py
+```
+
+Python imprime `3`, muestra `Minecraft` y detiene el programa en la línea 4 con `IndexError: list index out of range`.
+
+### La regla de oro de los límites
+
+Cuando `len(juegos)` vale `3`, los índices válidos son `0`, `1` y `2`. El último índice válido siempre equivale a `len(lista) - 1`.
+
+> [!WARNING]
+> Lee el número de línea que reporta `IndexError` en la terminal. Revisa qué valor tiene el índice en ese instante y compáralo contra `len(lista)`.
+
+---
+
+## 8. Caja de Herramientas: Métodos de Listas en Python <Icon name="lucide:wrench" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+En Python defines una lista con corchetes `[]` y la modificas mediante sus métodos integrados. Prueba cada operación en la consola interactiva (`python3`) o en un archivo de pruebas:
+
+<table>
+  <thead>
+    <tr>
+      <th>Operación</th>
+      <th>Qué hace</th>
+      <th>Ejemplo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>len(lista)</code></td>
+      <td>Devuelve la cantidad de elementos.</td>
+      <td><code>len(compras)</code></td>
+    </tr>
+    <tr>
+      <td><code>lista.append(valor)</code></td>
+      <td>Agrega <code>valor</code> al final de la lista.</td>
+      <td><code>compras.append("Jugo")</code></td>
+    </tr>
+    <tr>
+      <td><code>lista.insert(indice, valor)</code></td>
+      <td>Inserta <code>valor</code> en <code>indice</code> y empuja los demás a la derecha.</td>
+      <td><code>compras.insert(1, "Queso")</code></td>
+    </tr>
+    <tr>
+      <td><code>lista.pop(indice)</code></td>
+      <td>Elimina y devuelve el elemento en <code>indice</code>. Sin argumento quita el último.</td>
+      <td><code>eliminado = compras.pop(0)</code></td>
+    </tr>
+    <tr>
+      <td><code>lista.remove(valor)</code></td>
+      <td>Busca por contenido y borra la primera coincidencia exacta.</td>
+      <td><code>compras.remove("Pan")</code></td>
+    </tr>
+  </tbody>
+</table>
+
+### Práctica rápida en consola
+
+Ejecuta este bloque en un archivo `metodos_lista.py` y observa cómo cambia la lista tras cada línea:
+
+```python
+compras = ["Manzana", "Pan", "Leche"]
+print("Inicial:", compras)
+
+compras.append("Café")
+print("Después de append:", compras)
+
+compras.insert(1, "Huevo")
+print("Después de insert:", compras)
+
+quitado = compras.pop()
+print("pop() quitó:", quitado, "-> Queda:", compras)
+
+compras.remove("Pan")
+print("Después de remove:", compras)
+```
+
+> [!IMPORTANT]
+> Usa `.pop(indice)` cuando conoces la **posición** del elemento y `.remove(valor)` cuando conoces su **texto o número**. Si llamas a `.remove()` con un valor que no está en la lista, Python lanza `ValueError`. Verifica antes con `if valor in lista:`.
+
+---
+
+## 9. Implementación en VS Code: temperaturas.py <Icon name="lucide:code-2" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Traduce el Reto 2 de tu libreta a Python. Crea el archivo `temperaturas.py`:
+
+```python
+temperaturas = [24.5, 27.0, 22.1, 29.8, 26.4]
+
+suma = 0.0
+maxima = temperaturas[0]
+
+for temp in temperaturas:
+    suma += temp
+    if temp > maxima:
+        maxima = temp
+
+promedio = suma / len(temperaturas)
+
+print("Temperaturas registradas:", temperaturas)
+print("Promedio semanal:", round(promedio, 2), "°C")
+print("Temperatura máxima:", maxima, "°C")
+```
+
+Ejecuta el script en la terminal integrada:
+
+```bash
+python3 temperaturas.py
+```
+
+Comprueba que el promedio (`25.96 °C`) y la temperatura máxima (`29.8 °C`) coincidan con tu prueba de escritorio en papel. Prueba cambiar los valores de la lista por temperaturas negativas (por ejemplo `[-4.5, -1.2, -7.0]`) y verifica que el programa siga devolviendo el valor correcto (`-1.2 °C`).
+
+---
+
+## 10. Desafío Autónomo: Carrito de Compras 2.0 <Icon name="lucide:shopping-cart" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Retoma la caja registradora de la Semana 19 y crea `carrito.py`. Ahora tu programa recuerda el nombre de cada producto y permite corregir errores antes de terminar.
+
+### Requisitos del script
+
+1. Crea una lista vacía `carrito = []`.
+2. Usa un ciclo `while` para pedir el nombre de cada producto hasta que el usuario escriba `"fin"` (sin importar mayúsculas o minúsculas).
+3. Guarda cada producto válido con `.append()`.
+4. Al salir del ciclo, muestra todos los artículos numerados usando `enumerate(carrito, start=1)` o `range(len(carrito))`.
+5. Pregunta al usuario si desea eliminar algún producto escribiendo su nombre exacto.
+6. Si el producto existe en `carrito`, bórralo con `.remove()` y muestra la lista final con el total de artículos usando `len(carrito)`. Si no existe, muestra un aviso sin que el programa se cierre con error.
+
+### Código de referencia
+
+```python
+print("=== CARRITO DE COMPRAS 2.0 ===")
+print("Escribe el nombre de cada producto. Escribe 'fin' para terminar.\n")
+
+carrito = []
+producto = input("Producto: ").strip()
+
+while producto.lower() != "fin":
+    if producto != "":
+        carrito.append(producto)
+    producto = input("Siguiente producto ('fin' para terminar): ").strip()
+
+print("\n=== RESUMEN DEL CARRITO ===")
+if len(carrito) == 0:
+    print("Tu carrito está vacío.")
+else:
+    for numero, item in enumerate(carrito, start=1):
+        print(f"{numero}. {item}")
+
+    quitar = input("\n¿Deseas eliminar algún producto? Escribe su nombre (o Enter para omitir): ").strip()
+    if quitar != "":
+        if quitar in carrito:
+            carrito.remove(quitar)
+            print(f"Se eliminó '{quitar}' del carrito.")
+        else:
+            print(f"No se encontró '{quitar}' en tu lista.")
+
+    print("\n=== CARRITO FINAL ===")
+    for i in range(len(carrito)):
+        print(f"{i + 1}. {carrito[i]}")
+    print(f"Total de artículos: {len(carrito)}")
+```
+
+### Casos de prueba
+
+<table>
+  <thead>
+    <tr>
+      <th>Productos ingresados</th>
+      <th>Producto a eliminar</th>
+      <th>Resultado esperado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>Leche</code>, <code>Pan</code>, <code>Huevo</code>, <code>fin</code></td>
+      <td><code>Pan</code></td>
+      <td>Muestra <code>1. Leche</code>, <code>2. Huevo</code> y <code>Total de artículos: 2</code>.</td>
+    </tr>
+    <tr>
+      <td><code>Café</code>, <code>Azúcar</code>, <code>fin</code></td>
+      <td><code>Galletas</code></td>
+      <td>Avisa que no encontró <code>Galletas</code> y conserva los 2 artículos.</td>
+    </tr>
+    <tr>
+      <td><code>fin</code></td>
+      <td>-</td>
+      <td>Imprime <code>Tu carrito está vacío.</code> sin pedir eliminación.</td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
+## 11. Referencias <Icon name="lucide:book-marked" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Consulta estas fuentes para profundizar en arreglos unidimensionales y listas en Python:
+
+- **"Fundamentos de Programación: Algoritmos, Estructuras de Datos y Objetos" - Luis Joyanes Aguilar:** Capítulo 7 (Estructuras de Datos I: Arrays / Arreglos y Cadenas). Modelo de memoria contigua, cálculo de direcciones por índice y algoritmos de recorrido, inserción y borrado.
+- **"Metodología de la Programación: Algoritmos, Diagramas de Flujo y Programas" - Osvaldo Cairó:** Capítulo 5 (Estructuras de Datos: Arreglos). Ejercicios resueltos en pseudocódigo sobre promedios, conteo, inversión y búsqueda del mayor elemento.
+- **"Python Crash Course" - Eric Matthes:** Capítulo 3 (Introducing Lists) y Capítulo 4 (Working with Lists). Mutabilidad, borrado por posición y por valor (`del`, `.pop()`, `.remove()`), ordenamiento (`.sort()`) e iteración con `for`.
+- **"Automate the Boring Stuff with Python" - Al Sweigart:** Capítulo 4 (Lists). Diagramas de referencias en memoria y manipulación de colecciones con bucles.
