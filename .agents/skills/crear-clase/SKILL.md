@@ -115,7 +115,7 @@ Una clase estándar debe organizarse con las siguientes diapositivas (`##`):
    - `## <Icon name="lucide:wand-2" ... /> Actividad Práctica: "[Misión / Reto]"`
    - Reto con objetivo claro y resultado verificable por el propio estudiante.
 8. **Alertas de Errores Comunes / Advertencias:**
-   - Uso de `> [!IMPORTANT]` o `> [!WARNING]` para evitar equivocaciones habituales.
+   - Uso de citas con etiqueta en negrita (`> **Importante:** ...` o `> **Advertencia:** ...`) para evitar equivocaciones habituales. No usar sintaxis de alertas de GitHub (`[!IMPORTANT]`, `[!WARNING]`) porque Astro no las transforma.
 
 ---
 

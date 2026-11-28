@@ -129,8 +129,7 @@ Python acepta índices negativos para leer desde el final hacia el principio. `c
   </tbody>
 </table>
 
-> [!IMPORTANT]
-> Una lista con `N` elementos tiene índices positivos válidos desde `0` hasta `N - 1`. Si intentas leer el índice `N`, el programa falla por acceso fuera de rango.
+> **Importante:** Una lista con `N` elementos tiene índices positivos válidos desde `0` hasta `N - 1`. Si intentas leer el índice `N`, el programa falla por acceso fuera de rango.
 
 ---
 
@@ -177,8 +176,7 @@ Usa estas cuatro operaciones en tu pseudocódigo:
   </tbody>
 </table>
 
-> [!NOTE]
-> Cuando eliminas el elemento en el índice `1`, la casilla no queda vacía. Todos los elementos que estaban a su derecha se recorren una posición hacia la izquierda para cerrar el hueco.
+> **Nota:** Cuando eliminas el elemento en el índice `1`, la casilla no queda vacía. Todos los elementos que estaban a su derecha se recorren una posición hacia la izquierda para cerrar el hueco.
 
 ---
 
@@ -413,8 +411,7 @@ Rastrea cada vuelta del ciclo en tu libreta y comprueba el cambio de `suma` y `m
 
 Al salir del bucle calculas `129.8 / 5 = 25.96`. El promedio es `25.96 °C` y la temperatura máxima es `29.8 °C`.
 
-> [!TIP]
-> Inicializa `maxima <- temperaturas[0]` en lugar de `0`. Si todas las temperaturas fueran negativas (`[-5.0, -2.0, -8.5]`), empezar en `0` devolvería `0` como máximo aunque nunca existió en la lista.
+> **Consejo:** Inicializa `maxima <- temperaturas[0]` en lugar de `0`. Si todas las temperaturas fueran negativas (`[-5.0, -2.0, -8.5]`), empezar en `0` devolvería `0` como máximo aunque nunca existió en la lista.
 
 ---
 
@@ -441,8 +438,7 @@ Python imprime `3`, muestra `Minecraft` y detiene el programa en la línea 4 con
 
 Cuando `len(juegos)` vale `3`, los índices válidos son `0`, `1` y `2`. El último índice válido siempre equivale a `len(lista) - 1`.
 
-> [!WARNING]
-> Lee el número de línea que reporta `IndexError` en la terminal. Revisa qué valor tiene el índice en ese instante y compáralo contra `len(lista)`.
+> **Advertencia:** Lee el número de línea que reporta `IndexError` en la terminal. Revisa qué valor tiene el índice en ese instante y compáralo contra `len(lista)`.
 
 ---
 
@@ -508,8 +504,7 @@ compras.remove("Pan")
 print("Después de remove:", compras)
 ```
 
-> [!IMPORTANT]
-> Usa `.pop(indice)` cuando conoces la **posición** del elemento y `.remove(valor)` cuando conoces su **texto o número**. Si llamas a `.remove()` con un valor que no está en la lista, Python lanza `ValueError`. Verifica antes con `if valor in lista:`.
+> **Importante:** Usa `.pop(indice)` cuando conoces la **posición** del elemento y `.remove(valor)` cuando conoces su **texto o número**. Si llamas a `.remove()` con un valor que no está en la lista, Python lanza `ValueError`. Verifica antes con `if valor in lista:`.
 
 ---
 
