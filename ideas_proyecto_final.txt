@@ -1,0 +1,48 @@
+IDEAS DE PROYECTO FINAL - MODULO 5 (DICCIONARIOS + FUNCIONES Y MODULARIDAD)
+===========================================================================
+
+1. Sistema de Calificaciones de Grupo (boletas.py)
+   - Estructura: Lista de diccionarios `alumnos`, donde cada alumno tiene
+     "nombre", "tareas", "examen" y "proyecto".
+   - Funciones:
+     * calcular_promedio(alumno): retorna (tareas * 0.3) + (examen * 0.4) + (proyecto * 0.3).
+     * clasificar_estado(promedio): retorna "Aprobado" si >= 6.0, o "Reprobado".
+     * mejor_estudiante(lista_alumnos): recorre la lista llamando a calcular_promedio()
+       y retorna el diccionario con el promedio mas alto.
+
+2. Tienda de Videojuegos con Carrito y Stock (tienda_juegos.py)
+   - Estructura: Lista de diccionarios `catalogo` con "titulo", "precio" y "stock".
+   - Funciones:
+     * buscar_juego(catalogo, titulo): retorna el diccionario del juego o None.
+     * vender_juego(catalogo, titulo, cantidad): verifica si existe y si stock >= cantidad;
+       descuenta el stock y retorna el total a pagar (o -1 si falla).
+     * listar_disponibles(catalogo): imprime los titulos con stock > 0.
+
+3. Gestor de Tareas Pendientes (tareas.py + gestor.py)
+   - Estructura: Lista `tareas` donde cada elemento es
+     {"titulo": str, "prioridad": "alta"|"media"|"baja", "completada": bool}.
+   - Funciones (en gestor.py):
+     * agregar_tarea(lista, titulo, prioridad="media"): anade un diccionario con
+       "completada": False.
+     * marcar_completada(lista, titulo): busca por titulo y cambia "completada" a True;
+       retorna True si la encontro o False si no.
+     * contar_pendientes(lista): retorna cuantas tareas tienen "completada" == False.
+
+4. Contador de Votos Escolar (votacion.py)
+   - Estructura: Diccionario `urna = {}` donde la clave es el nombre del candidato
+     y el valor es el conteo entero de votos.
+   - Funciones:
+     * registrar_voto(urna, candidato): usa urna[candidato] = urna.get(candidato, 0) + 1.
+     * obtener_ganador(urna): recorre urna.items() y retorna el nombre del candidato con
+       mas votos (o "Sin votos" si esta vacio).
+     * mostrar_resultados(urna): imprime cada candidato y su porcentaje del total.
+
+5. Simulador de Combate RPG por Turnos (combate.py)
+   - Estructura: Dos diccionarios (`jugador` y `enemigo`) con "nombre", "vida",
+     "ataque" y "pociones".
+   - Funciones:
+     * atacar(atacante, defensor): resta atacante["ataque"] a defensor["vida"]
+       (sin bajar de 0) y retorna el dano hecho.
+     * usar_pocion(personaje): si personaje["pociones"] > 0, suma 25 a "vida",
+       resta 1 a "pociones" y retorna True; si no, retorna False.
+     * esta_vivo(personaje): retorna personaje["vida"] > 0 para controlar el while.

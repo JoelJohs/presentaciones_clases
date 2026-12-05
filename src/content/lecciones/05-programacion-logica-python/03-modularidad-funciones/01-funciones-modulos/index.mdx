@@ -1,0 +1,402 @@
+---
+title: "Funciones y Modularidad"
+moduleTitle: "5 - Programación I: Lógica Algorítmica y Python"
+topicTitle: "Tema 3: Funciones y Modularidad"
+subtopicTitle: "Subprogramas, Parámetros, return vs. print(), Alcance y Módulos"
+semana: 22
+fecha: "12-12-2026"
+published: true
+description: "Divide programas extensos en bloques pequeños y reutilizables. Diferencia print() de return, controla el alcance de variables, separa tu código en módulos con import y refactoriza tu directorio telefónico."
+duration: 240
+objectives:
+  - "Aplicar el principio DRY para evitar código duplicado mediante subprogramas"
+  - "Distinguir entre parámetros, argumentos, salida por pantalla (print) y valor de retorno (return)"
+  - "Diferenciar el alcance local y global de las variables dentro de un programa"
+  - "Representar llamadas a funciones con el símbolo de proceso predefinido y pseudocódigo modular"
+  - "Organizar definiciones def en archivos separados e importarlos desde un archivo principal"
+  - "Refactorizar el directorio telefónico de la Semana 21 en funciones independientes"
+---
+
+import { Icon } from "astro-icon/components";
+
+# Funciones y Modularidad
+
+En la Semana 21 escribiste todo el menú del directorio telefónico dentro de un solo bucle `while`. Cuando un programa crece, mezclar todas las operaciones en un bloque largo dificulta encontrar fallos y te obliga a repetir lógica. Una **función** divide el problema en piezas independientes que puedes probar y reutilizar.
+
+---
+
+## 1. La Máquina de Tortillas y el Principio DRY <Icon name="lucide:cog" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Imagina una máquina tortilladora industrial:
+
+```text
+  Parámetros (Entrada)         Cuerpo (Caja Negra)         Retorno (Salida)
+┌──────────────────────┐    ┌────────────────────────┐    ┌──────────────────┐
+│  masa, agua          │───>│ Aplana, cuece, voltea  │───>│  tortilla lista  │
+└──────────────────────┘    └────────────────────────┘    └──────────────────┘
+```
+
+- **Parámetros:** Ingredientes que entran por la tolva. Cuando llamas a la función, los datos concretos que envías se llaman **argumentos**.
+- **Cuerpo de la función:** Los engranajes internos. Quien usa la máquina solo necesita saber qué recibe y qué entrega.
+- **Retorno (`return`):** El producto terminado que sale por la banda para usarse en otro proceso.
+
+### El principio DRY (*Don't Repeat Yourself*)
+
+Si copias y pegas el mismo bloque de código más de dos veces, convierte ese bloque en una función. Cuando necesites corregir un cálculo, lo editas en un solo lugar.
+
+---
+
+## 2. MOSTRAR (print) frente a RETORNAR (return) <Icon name="lucide:arrow-right-left" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Confundir `print()` con `return` provoca uno de los errores más frecuentes al programar funciones. Compara ambos comportamientos:
+
+<table>
+  <thead>
+    <tr>
+      <th>Instrucción</th>
+      <th>Analogía</th>
+      <th>Efecto en el programa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>MOSTRAR</code> / <code>print()</code></td>
+      <td>Ver un número en la calculadora y apagarla.</td>
+      <td>Imprime texto para el humano; el programa recibe <code>None</code> y no puede operar con ese resultado.</td>
+    </tr>
+    <tr>
+      <td><code>RETORNAR</code> / <code>return</code></td>
+      <td>Entregar la tortilla lista para armar un taco.</td>
+      <td>Devuelve el valor calculado para guardarlo en una variable, sumarle IVA o pasarlo a otra función.</td>
+    </tr>
+  </tbody>
+</table>
+
+> **Importante:** En cuanto una función ejecuta `RETORNAR` (`return`), detiene su recorrido en esa línea. Cualquier instrucción escrita debajo de `return` dentro del mismo bloque queda sin ejecutarse.
+
+---
+
+## 3. Alcance de Variables: Local frente a Global <Icon name="lucide:lock" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+El **alcance** (*scope*) define en qué parte del archivo existe una variable:
+
+- **Variable local:** La creas dentro de una función. Nace al llamar a la función y desaparece al terminar. Si intentas leerla desde el programa principal, Python lanza `NameError`.
+- **Variable global:** Vive fuera de cualquier función, en el programa principal.
+
+> **Consejo:** Evita que una función modifique variables globales a escondidas. Entrega los datos necesarios por **parámetros** y devuelve el resultado con **`return`**. Así cada función depende solo de sus entradas.
+
+---
+
+## 4. Simbología y Pseudocódigo Modular <Icon name="lucide:workflow" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+En diagramas de flujo representas la llamada a una función con el símbolo de **Proceso Predefinido** (un rectángulo con dos líneas verticales en los costados):
+
+```text
+┌─┬────────────────────┬─┐
+│ │ calcular_iva(costo)│ │
+└─┴────────────────────┴─┘
+```
+
+Cuando el flujo llega a este bloque, salta al diagrama de `calcular_iva`, ejecuta sus pasos y vuelve al punto exacto desde donde lo llamaste.
+
+### Plantilla estándar en libreta
+
+Escribe las definiciones arriba y el programa principal debajo:
+
+```text
+// Definición del subprograma
+FUNCION calcular_iva(precio)
+    impuesto <- precio * 0.16
+    RETORNAR impuesto
+FIN FUNCION
+
+// Programa principal
+INICIO
+    MOSTRAR "Ingresa el precio del artículo:"
+    LEER costo
+    iva_calculado <- calcular_iva(costo)
+    total <- costo + iva_calculado
+    MOSTRAR "El total con IVA es: $" + total
+FIN
+```
+
+---
+
+## 5. Reto de Libreta 1: Fábrica de Funciones Matemáticas <Icon name="lucide:calculator" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Diseña las funciones en tu cuaderno, dibuja la llamada con el símbolo de proceso predefinido y ejecuta la prueba de escritorio.
+
+### Problema
+
+Escribe dos funciones independientes en pseudocódigo:
+
+1. `calcular_area_rectangulo(base, altura)`: recibe dos números y retorna su multiplicación.
+2. `es_mayor_de_edad(edad)`: recibe un entero y retorna `VERDADERO` si es mayor o igual a `18`, o `FALSO` en caso contrario.
+
+En el programa principal pide las medidas de un terreno y la edad del comprador. Llama a ambas funciones y autoriza la venta solo si el comprador es mayor de edad, mostrando el área calculada.
+
+### Pseudocódigo
+
+```text
+FUNCION calcular_area_rectangulo(base, altura)
+    RETORNAR base * altura
+FIN FUNCION
+
+FUNCION es_mayor_de_edad(edad)
+    SI edad >= 18 ENTONCES
+        RETORNAR VERDADERO
+    SINO
+        RETORNAR FALSO
+    FIN SI
+FIN FUNCION
+
+INICIO
+    MOSTRAR "Base y altura del terreno:"
+    LEER b, h
+    MOSTRAR "Edad del comprador:"
+    LEER edad_cliente
+
+    SI es_mayor_de_edad(edad_cliente) ENTONCES
+        area <- calcular_area_rectangulo(b, h)
+        MOSTRAR "Venta autorizada. Área: " + area + " m²"
+    SINO
+        MOSTRAR "Venta rechazada: el comprador es menor de edad."
+    FIN SI
+FIN
+```
+
+### Prueba de escritorio
+
+<table>
+  <thead>
+    <tr>
+      <th>Entradas (<code>b, h, edad_cliente</code>)</th>
+      <th><code>es_mayor_de_edad()</code></th>
+      <th><code>calcular_area_rectangulo()</code></th>
+      <th>Salida en pantalla</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>10, 5, 21</code></td>
+      <td><code>VERDADERO</code></td>
+      <td><code>50</code></td>
+      <td><code>Venta autorizada. Área: 50 m²</code></td>
+    </tr>
+    <tr>
+      <td><code>8, 4, 16</code></td>
+      <td><code>FALSO</code></td>
+      <td>No se llama</td>
+      <td><code>Venta rechazada: el comprador es menor de edad.</code></td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
+## 6. Reto de Libreta 2: Buscador en Catálogo Modular <Icon name="lucide:search" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Combina el catálogo de diccionarios de la Semana 21 con una función de búsqueda reutilizable.
+
+### Problema
+
+Crea la función `buscar_precio(catalogo, nombre_buscado)` que recibe una lista de diccionarios y el nombre de un artículo. Recorre la lista con `PARA CADA`; si encuentra el artículo, retorna su `"precio"`. Si termina el ciclo sin coincidencia, retorna `-1`.
+
+### Pseudocódigo
+
+```text
+FUNCION buscar_precio(catalogo, nombre_buscado)
+    PARA CADA item EN catalogo HACER
+        SI item["producto"] == nombre_buscado ENTONCES
+            RETORNAR item["precio"]
+        FIN SI
+    FIN PARA
+    RETORNAR -1
+FIN FUNCION
+```
+
+### Prueba de escritorio
+
+Con `catalogo = [{"producto": "Cuaderno", "precio": 35.5}, {"producto": "Pluma", "precio": 8.0}]`:
+
+<table>
+  <thead>
+    <tr>
+      <th>Llamada</th>
+      <th>Vueltas ejecutadas</th>
+      <th>Valor retornado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>buscar_precio(catalogo, "Cuaderno")</code></td>
+      <td>1 (se detiene al encontrar coincidencia)</td>
+      <td><code>35.5</code></td>
+    </tr>
+    <tr>
+      <td><code>buscar_precio(catalogo, "Borrador")</code></td>
+      <td>2 (recorre todo el catálogo)</td>
+      <td><code>-1</code></td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
+## 7. Al Silicio: El Experimento del None <Icon name="lucide:flask-conical" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Abre VS Code, crea `experimento_return.py` y comprueba la diferencia entre `print()` y `return`:
+
+```python
+def sumar_mal(a, b):
+    print(a + b)  # Imprime en consola, devuelve None
+
+def sumar_bien(a, b):
+    return a + b  # Entrega el número para seguir operando
+
+x = sumar_mal(5, 3)
+print("Valor guardado en x:", x)      # Imprime None
+
+y = sumar_bien(5, 3)
+print("Valor guardado en y:", y * 2)  # Imprime 16
+```
+
+Ejecuta `python3 experimento_return.py`. Observa que `x` contiene `None`; si intentaras escribir `x * 2`, Python lanzaría `TypeError`.
+
+### Valores por defecto en parámetros
+
+Puedes asignar un valor de respaldo en la firma de la función por si quien la llama omite ese argumento:
+
+```python
+def calcular_total(precio, tasa_iva=0.16):
+    return precio * (1 + tasa_iva)
+
+print(calcular_total(100))        # Usa 0.16 -> 116.0
+print(calcular_total(100, 0.08))  # Usa 0.08 -> 108.0
+```
+
+---
+
+## 8. Organización en Módulos Reales <Icon name="lucide:folder-code" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Los proyectos reales separan las funciones de apoyo del archivo que ejecuta el programa. Crea una carpeta `semana_22` con dos archivos:
+
+### 1. Archivo `herramientas.py` (solo definiciones)
+
+```python
+def calcular_area_rectangulo(base, altura):
+    return base * altura
+
+def es_mayor_de_edad(edad):
+    return edad >= 18
+
+def buscar_precio(catalogo, nombre_buscado):
+    for item in catalogo:
+        if item["producto"].lower() == nombre_buscado.lower():
+            return item["precio"]
+    return -1
+```
+
+### 2. Archivo `main.py` (programa principal)
+
+```python
+import herramientas
+
+area = herramientas.calcular_area_rectangulo(10, 5)
+print("Área del terreno:", area, "m²")
+
+inventario = [
+    {"producto": "Cuaderno", "precio": 35.50},
+    {"producto": "Mochila", "precio": 420.00}
+]
+print("Precio de Mochila:", herramientas.buscar_precio(inventario, "Mochila"))
+```
+
+Ejecuta `python3 main.py` dentro de `semana_22`. Mantener `herramientas.py` libre de `input()` y `print()` sueltos te permite importar esas mismas funciones en otros proyectos sin efectos secundarios.
+
+---
+
+## 9. Desafío Autónomo: Directorio Telefónico Modular <Icon name="lucide:layers" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Toma tu archivo `agenda.py` de la Semana 21 y refactorízalo en `agenda_modular.py` separando cada acción en su propia función.
+
+### Funciones requeridas
+
+1. `mostrar_menu()`: imprime las tres opciones y retorna la elección del usuario.
+2. `agregar_contacto(agenda, nombre, telefono)`: guarda el par clave-valor dentro del diccionario `agenda`.
+3. `buscar_contacto(agenda, nombre)`: usa `.get()` y retorna el teléfono o el texto `"Contacto no encontrado."`.
+
+### Código de referencia
+
+```python
+def mostrar_menu():
+    print("\n=== DIRECTORIO MODULAR ===")
+    print("1. Agregar contacto")
+    print("2. Buscar contacto")
+    print("3. Salir")
+    return input("Elige una opción: ").strip()
+
+def agregar_contacto(agenda, nombre, telefono):
+    agenda[nombre] = telefono
+
+def buscar_contacto(agenda, nombre):
+    return agenda.get(nombre, "Contacto no encontrado.")
+
+contactos = {}
+opcion = ""
+
+while opcion != "3":
+    opcion = mostrar_menu()
+    if opcion == "1":
+        nombre = input("Nombre: ").strip()
+        telefono = input("Teléfono: ").strip()
+        agregar_contacto(contactos, nombre, telefono)
+        print(f"Contacto '{nombre}' guardado.")
+    elif opcion == "2":
+        nombre = input("Nombre a buscar: ").strip()
+        print("Resultado:", buscar_contacto(contactos, nombre))
+    elif opcion == "3":
+        print("Cerrando directorio.")
+    else:
+        print("Opción no válida.")
+```
+
+### Casos de prueba
+
+<table>
+  <thead>
+    <tr>
+      <th>Acción</th>
+      <th>Entrada</th>
+      <th>Resultado esperado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Agregar y consultar</td>
+      <td><code>1</code> (<code>Sofía</code>, <code>555-8899</code>), luego <code>2</code> (<code>Sofía</code>)</td>
+      <td>Imprime <code>Resultado: 555-8899</code>.</td>
+    </tr>
+    <tr>
+      <td>Buscar clave ausente</td>
+      <td><code>2</code> (<code>Mateo</code>)</td>
+      <td>Imprime <code>Resultado: Contacto no encontrado.</code></td>
+    </tr>
+    <tr>
+      <td>Opción inválida</td>
+      <td><code>9</code></td>
+      <td>Imprime <code>Opción no válida.</code> y repite el menú.</td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
+## 10. Referencias <Icon name="lucide:book-marked" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Consulta estas fuentes para profundizar en diseño modular, funciones y alcance en Python:
+
+- **"Fundamentos de Programación: Algoritmos, Estructuras de Datos y Objetos" - Luis Joyanes Aguilar:** Capítulo 6 (Subprogramas: Procedimientos y Funciones). Distinción entre funciones y procedimientos, ámbito local/global y paso de parámetros.
+- **"Metodología de la Programación: Algoritmos, Diagramas de Flujo y Programas" - Osvaldo Cairó:** Capítulo 6 (Subprogramas). Descomposición *Top-Down* y diagramas de flujo modulares.
+- **"Python Crash Course" - Eric Matthes:** Capítulo 8 (Functions). Argumentos posicionales y nominales, valores por defecto, modificación de colecciones y creación de módulos con `import`.
+- **"Automate the Boring Stuff with Python" - Al Sweigart:** Capítulo 3 (Functions). Pila de llamadas (*Call Stack*) y prevención de errores de alcance local y global.

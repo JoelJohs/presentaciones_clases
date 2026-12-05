@@ -1,0 +1,488 @@
+---
+title: "Estructuras de Datos: Diccionarios"
+moduleTitle: "5 - Programación I: Lógica Algorítmica y Python"
+topicTitle: "Tema 2: Estructuras de Datos"
+subtopicTitle: "Pares Clave-Valor, Operaciones CRUD, .get() y Catálogos Anidados"
+semana: 21
+fecha: "05-12-2026"
+published: true
+description: "Agrupa propiedades distintas de un mismo objeto usando pares clave-valor. Traza fichas en libreta, evita errores KeyError con .get(), recorre registros con .items() y construye catálogos con listas de diccionarios."
+duration: 240
+objectives:
+  - "Identificar cuándo una lista resulta insuficiente para describir propiedades heterogéneas de un objeto"
+  - "Representar registros en libreta como tablas verticales de clave y valor"
+  - "Escribir operaciones de creación, lectura, modificación, eliminación y validación en pseudocódigo"
+  - "Modelar catálogos reales combinando listas y diccionarios anidados"
+  - "Prevenir cierres por KeyError en Python usando el operador in y el método .get()"
+  - "Iterar diccionarios y listas de diccionarios con .items() para construir un inventario y un directorio telefónico"
+---
+
+import { Icon } from "astro-icon/components";
+
+# Estructuras de Datos: Diccionarios
+
+Las listas que programaste en la Semana 20 agrupan valores del mismo tipo en posiciones numeradas (`0, 1, 2...`). Cuando necesitas guardar propiedades distintas de una sola entidad, como el nombre, el precio y las existencias de un producto, los números de posición pierden sentido. Un **diccionario** reemplaza los índices numéricos por etiquetas descriptivas.
+
+---
+
+## 1. El Problema de la Lista Misteriosa <Icon name="lucide:help-circle" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Observa esta lista en memoria:
+
+```python
+datos = ["Zelda", 2017, 9.8, True]
+```
+
+Si abres este código un mes después y lees `datos[2]`, no sabes si `9.8` representa una calificación, un precio en dólares o el peso del juego en gigabytes. Depender de posiciones te obliga a memorizar qué significa cada índice.
+
+### Listas frente a diccionarios
+
+<table>
+  <thead>
+    <tr>
+      <th>Criterio</th>
+      <th>Lista</th>
+      <th>Diccionario</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Cómo accedes al dato</strong></td>
+      <td>Por número de posición (<code>datos[2]</code>).</td>
+      <td>Por etiqueta descriptiva (<code>juego["calificacion"]</code>).</td>
+    </tr>
+    <tr>
+      <td><strong>Uso principal</strong></td>
+      <td>Colecciones del mismo tipo (calificaciones, nombres, precios).</td>
+      <td>Propiedades variadas de una sola entidad (un alumno, un producto).</td>
+    </tr>
+    <tr>
+      <td><strong>Dibujo en libreta</strong></td>
+      <td>Vagones horizontales numerados (<code>0, 1, 2...</code>).</td>
+      <td>Tabla vertical de dos columnas (<code>Clave | Valor</code>).</td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
+## 2. Anatomía de un Diccionario: Clave y Valor <Icon name="lucide:key-round" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Piensa en una **tarjeta de contacto** en tu celular o en la **ficha de un personaje** de videojuego. Cada dato tiene un nombre que explica qué es. Un diccionario guarda pares inseparables:
+
+- **Clave (`key`):** Etiqueta única que identifica el dato (casi siempre texto, como `"nombre"`, `"precio"` o `"stock"`). Dentro del mismo diccionario no pueden existir dos claves iguales.
+- **Valor (`value`):** Dato almacenado detrás de esa etiqueta. Acepta cualquier tipo (`str`, `int`, `float`, `bool`) e incluso una lista.
+
+### Representación en tu libreta
+
+Dibuja cada diccionario como una tabla vertical de dos columnas:
+
+```text
+juego
+┌────────────────┬─────────┐
+│ Clave          │ Valor   │
+├────────────────┼─────────┤
+│ "titulo"       │ "Zelda" │
+│ "anio"         │ 2017    │
+│ "calificacion" │ 9.8     │
+│ "completado"   │ True    │
+└────────────────┴─────────┘
+```
+
+> **Importante:** Si asignas una clave que ya existe, el diccionario sobrescribe su valor anterior en lugar de crear un duplicado.
+
+---
+
+## 3. Operaciones CRUD y Validación en Pseudocódigo <Icon name="lucide:database" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Antes de escribir código en Python, estandariza las cinco operaciones básicas en tu cuaderno:
+
+```text
+// 1. Crear registro
+producto <- {
+    "nombre": "Teclado Mecánico",
+    "precio": 750.0,
+    "stock": 12
+}
+
+// 2. Leer un dato por su clave
+MOSTRAR producto["nombre"]
+
+// 3. Modificar un valor existente (sobrescribe la clave)
+producto["stock"] <- producto["stock"] - 1
+
+// 4. Agregar una clave nueva (la crea al final)
+producto["marca"] <- "Logitech"
+
+// 5. Eliminar un par clave-valor
+ELIMINAR producto["marca"]
+```
+
+### Validación antes de consultar
+
+Cuando el usuario escribe la clave que desea buscar, comprueba si existe antes de leerla:
+
+```text
+SI clave_buscada EN producto ENTONCES
+    MOSTRAR producto[clave_buscada]
+SINO
+    MOSTRAR "La clave no existe en el registro"
+FIN SI
+```
+
+> **Advertencia:** Pedir una clave inexistente sin verificarla detiene la ejecución del programa.
+
+---
+
+## 4. Listas de Diccionarios: El Modelo de Catálogo <Icon name="lucide:layers" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Los catálogos reales de Spotify, Amazon o el inventario de una tienda combinan ambas estructuras: una **lista** ordenada donde cada casilla contiene un **diccionario** completo.
+
+```text
+inventario (Lista)
+  ├── [0] -> {"producto": "Cuaderno",   "precio": 35.50,  "cantidad": 10}
+  ├── [1] -> {"producto": "Pluma Azul", "precio": 8.00,   "cantidad": 25}
+  └── [2] -> {"producto": "Mochila",    "precio": 420.00, "cantidad": 4}
+```
+
+Para leer el precio del segundo artículo combinas primero el índice de la lista y después la clave del diccionario:
+
+```text
+inventario[1]["precio"]   // Devuelve 8.00
+```
+
+En la Semana 23 guardarás esta misma estructura en archivos `.json` para conservar los datos al cerrar tu programa.
+
+---
+
+## 5. Reto de Libreta 1: Ficha de Personaje RPG <Icon name="lucide:swords" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Dibuja la tabla de memoria en tu cuaderno, escribe el pseudocódigo y ejecuta la prueba de escritorio.
+
+### Problema
+
+Crea un diccionario llamado `heroe` con las claves `"nombre"`, `"clase"`, `"nivel"` (inicia en `1`) y `"oro"` (inicia en `100`). Tu algoritmo debe:
+
+1. Pedir al usuario el nombre de un arma y su costo.
+2. Verificar si `heroe["oro"]` alcanza para pagarla. Si alcanza, resta el costo de `"oro"`, guarda el arma en una nueva clave `"arma"` y muestra la ficha actualizada.
+3. Si no alcanza, muestra `"Oro insuficiente"`.
+
+### Pseudocódigo
+
+```text
+INICIO
+    heroe <- {"nombre": "Link", "clase": "Guerrero", "nivel": 1, "oro": 100}
+
+    MOSTRAR "¿Qué arma deseas comprar?"
+    LEER nombre_arma
+    MOSTRAR "¿Cuánto cuesta?"
+    LEER costo
+
+    SI heroe["oro"] >= costo ENTONCES
+        heroe["oro"] <- heroe["oro"] - costo
+        heroe["arma"] <- nombre_arma
+        MOSTRAR "Compra exitosa. Ficha actual: " + heroe
+    SINO
+        MOSTRAR "Oro insuficiente para comprar " + nombre_arma
+    FIN SI
+FIN
+```
+
+### Prueba de escritorio
+
+Traza en tu libreta dos ejecuciones distintas con `"Espada"` (`costo = 60`) y `"Hacha"` (`costo = 150`):
+
+<table>
+  <thead>
+    <tr>
+      <th>Caso</th>
+      <th><code>nombre_arma</code></th>
+      <th><code>costo</code></th>
+      <th><code>heroe["oro"] &gt;= costo</code></th>
+      <th>Estado final de <code>heroe</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td><code>"Espada"</code></td>
+      <td><code>60</code></td>
+      <td><code>100 &gt;= 60</code> (<strong>True</strong>)</td>
+      <td><code>oro: 40</code>, agrega <code>"arma": "Espada"</code></td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><code>"Hacha"</code></td>
+      <td><code>150</code></td>
+      <td><code>100 &gt;= 150</code> (<strong>False</strong>)</td>
+      <td>Sin cambios (<code>oro: 100</code>, sin clave <code>"arma"</code>)</td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
+## 6. Reto de Libreta 2: Inventario de Tienda <Icon name="lucide:package" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Ahora combina un ciclo `PARA CADA`, un acumulador y una lista de diccionarios.
+
+### Problema
+
+Tienes una lista `inventario` con tres diccionarios (`"producto"`, `"precio"` y `"cantidad"`). Escribe un algoritmo que recorra cada artículo, multiplique `precio * cantidad` y sume los subtotales para obtener el valor total de la mercancía.
+
+### Pseudocódigo
+
+```text
+INICIO
+    inventario <- [
+        {"producto": "Cuaderno",   "precio": 35.50,  "cantidad": 10},
+        {"producto": "Pluma Azul", "precio": 8.00,   "cantidad": 25},
+        {"producto": "Mochila",    "precio": 420.00, "cantidad": 4}
+    ]
+    valor_total <- 0.0
+
+    PARA CADA item EN inventario HACER
+        subtotal <- item["precio"] * item["cantidad"]
+        valor_total <- valor_total + subtotal
+        MOSTRAR item["producto"] + ": $" + subtotal
+    FIN PARA
+
+    MOSTRAR "Valor total del inventario: $" + valor_total
+FIN
+```
+
+### Prueba de escritorio
+
+<table>
+  <thead>
+    <tr>
+      <th>Vuelta</th>
+      <th><code>item["producto"]</code></th>
+      <th><code>item["precio"]</code></th>
+      <th><code>item["cantidad"]</code></th>
+      <th><code>subtotal</code></th>
+      <th><code>valor_total</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Inicio</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
+      <td>-</td>
+      <td><code>0.0</code></td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td><code>"Cuaderno"</code></td>
+      <td><code>35.50</code></td>
+      <td><code>10</code></td>
+      <td><code>355.0</code></td>
+      <td><code>355.0</code></td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><code>"Pluma Azul"</code></td>
+      <td><code>8.00</code></td>
+      <td><code>25</code></td>
+      <td><code>200.0</code></td>
+      <td><code>555.0</code></td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><code>"Mochila"</code></td>
+      <td><code>420.00</code></td>
+      <td><code>4</code></td>
+      <td><code>1680.0</code></td>
+      <td><code>2235.0</code></td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
+## 7. Al Silicio: KeyError y el Método .get() <Icon name="lucide:shield-alert" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Abre VS Code, crea `error_clave.py` y observa qué ocurre cuando pides una etiqueta que no existe en un diccionario de Python:
+
+```python
+alumno = {"nombre": "Carlos", "edad": 15}
+
+# Descomenta la siguiente línea para provocar el fallo:
+# print(alumno["promedio"])  # KeyError: 'promedio'
+
+# Lectura segura: devuelve el mensaje por defecto si falta la clave
+print(alumno.get("promedio", "Sin calificación registrada"))
+```
+
+Ejecuta el script con `python3 error_clave.py`. Con los corchetes `[]`, Python aborta la ejecución al detectar `KeyError`. Con `.get(clave, valor_por_defecto)`, el programa continúa y entrega un valor de respaldo (o `None` si omites el segundo argumento).
+
+### Operaciones esenciales en Python
+
+<table>
+  <thead>
+    <tr>
+      <th>Expresión</th>
+      <th>Acción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>d = {"a": 1}</code></td>
+      <td>Crea un diccionario con llaves <code>{}</code>.</td>
+    </tr>
+    <tr>
+      <td><code>d["a"]</code></td>
+      <td>Lee el valor de <code>"a"</code>; lanza <code>KeyError</code> si no existe.</td>
+    </tr>
+    <tr>
+      <td><code>d.get("b", 0)</code></td>
+      <td>Devuelve el valor de <code>"b"</code> o <code>0</code> si la clave falta.</td>
+    </tr>
+    <tr>
+      <td><code>d["c"] = 3</code></td>
+      <td>Crea la clave <code>"c"</code> o actualiza su valor si ya existe.</td>
+    </tr>
+    <tr>
+      <td><code>del d["a"]</code></td>
+      <td>Elimina la clave <code>"a"</code> y su valor asociado.</td>
+    </tr>
+    <tr>
+      <td><code>"a" in d</code></td>
+      <td>Devuelve <code>True</code> si la clave existe en <code>d</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
+## 8. Recorrido de Diccionarios e inventario.py <Icon name="lucide:code-2" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Python ofrece tres formas de iterar un diccionario en un bucle `for`:
+
+```python
+alumno = {"nombre": "Carlos", "edad": 15, "grupo": "2B"}
+
+for clave in alumno:                     # Solo claves
+    print(clave)
+
+for valor in alumno.values():            # Solo valores
+    print(valor)
+
+for clave, valor in alumno.items():      # Clave y valor desempaquetados
+    print(f"{clave}: {valor}")
+```
+
+Usa `.items()` cuando necesites imprimir fichas completas de forma legible.
+
+### Digitaliza el Reto 2: `inventario.py`
+
+Crea el archivo `inventario.py` y comprueba que el total coincida con los `$2235.0` de tu prueba de escritorio:
+
+```python
+inventario = [
+    {"producto": "Cuaderno", "precio": 35.50, "cantidad": 10},
+    {"producto": "Pluma Azul", "precio": 8.00, "cantidad": 25},
+    {"producto": "Mochila", "precio": 420.00, "cantidad": 4}
+]
+
+valor_total = 0.0
+
+for item in inventario:
+    subtotal = item["precio"] * item["cantidad"]
+    valor_total += subtotal
+    print(f"- {item['producto']}: {item['cantidad']} pzas -> ${subtotal:.2f}")
+
+print(f"Valor total del inventario: ${valor_total:.2f}")
+```
+
+Ejecuta el archivo en la terminal:
+
+```bash
+python3 inventario.py
+```
+
+---
+
+## 9. Desafío Autónomo: Directorio Telefónico <Icon name="lucide:contact" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Crea el archivo `agenda.py`. Este script servirá como base para el ejercicio de funciones en la Semana 22.
+
+### Requisitos del programa
+
+1. Inicia con un diccionario vacío `contactos = {}`.
+2. Mantén un ciclo `while` con tres opciones:
+   - `1`: Agregar contacto (pide nombre como clave y teléfono como valor).
+   - `2`: Buscar contacto (pide nombre; si está `in contactos`, muestra su teléfono; si no, avisa que no existe).
+   - `3`: Salir del programa.
+
+### Código de referencia
+
+```python
+contactos = {}
+opcion = ""
+
+while opcion != "3":
+    print("\n=== DIRECTORIO TELEFÓNICO ===")
+    print("1. Agregar contacto")
+    print("2. Buscar contacto")
+    print("3. Salir")
+    opcion = input("Elige una opción: ").strip()
+
+    if opcion == "1":
+        nombre = input("Nombre del contacto: ").strip()
+        telefono = input("Teléfono: ").strip()
+        contactos[nombre] = telefono
+        print(f"Contacto '{nombre}' guardado.")
+    elif opcion == "2":
+        nombre = input("Nombre a buscar: ").strip()
+        if nombre in contactos:
+            print(f"Teléfono de {nombre}: {contactos[nombre]}")
+        else:
+            print(f"No existe un contacto llamado '{nombre}'.")
+    elif opcion == "3":
+        print("Cerrando directorio.")
+    else:
+        print("Opción no válida.")
+```
+
+### Casos de prueba
+
+<table>
+  <thead>
+    <tr>
+      <th>Acción</th>
+      <th>Entrada</th>
+      <th>Resultado esperado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Agregar y buscar</td>
+      <td>Opción <code>1</code> (<code>Ana</code>, <code>555-1234</code>), luego opción <code>2</code> (<code>Ana</code>)</td>
+      <td>Imprime <code>Teléfono de Ana: 555-1234</code>.</td>
+    </tr>
+    <tr>
+      <td>Buscar inexistente</td>
+      <td>Opción <code>2</code> (<code>Luis</code>)</td>
+      <td>Imprime aviso sin lanzar <code>KeyError</code>.</td>
+    </tr>
+    <tr>
+      <td>Salir</td>
+      <td>Opción <code>3</code></td>
+      <td>Termina el bucle <code>while</code> sin errores.</td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
+## 10. Referencias <Icon name="lucide:book-marked" class="inline w-6 h-6 align-text-bottom text-brand-primary" />
+
+Consulta estas fuentes para profundizar en registros, tablas asociativas y diccionarios en Python:
+
+- **"Fundamentos de Programación: Algoritmos, Estructuras de Datos y Objetos" - Luis Joyanes Aguilar:** Capítulo 8 (Estructuras de Datos II: Registros y Tablas). Agrupación de campos heterogéneos bajo un mismo registro y arreglos de registros.
+- **"Metodología de la Programación: Algoritmos, Diagramas de Flujo y Programas" - Osvaldo Cairó:** Capítulo 5 (Arreglos Paralelos y Registros). Contraste entre registros clásicos y colecciones dinámicas.
+- **"Python Crash Course" - Eric Matthes:** Capítulo 6 (Dictionaries). Creación, modificación, borrado con `del`, uso de `.get()`, recorrido con `.items()` y anidación de listas con diccionarios.
+- **"Automate the Boring Stuff with Python" - Al Sweigart:** Capítulo 5 (Dictionaries and Structuring Data). Modelado de inventarios con pares clave-valor y verificación con `in` y `.setdefault()`.
