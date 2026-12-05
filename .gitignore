@@ -37,3 +37,5 @@ alumno-correo*.csv
 src/data/alumnos_correos.json
 supabase/migracion_correos_alumnos_data.sql
 INSTRUCCIONES_ALUMNOS_Y_ADMIN.txt
+usuarios_credenciales.txt
+src/data/respaldo_alumnos_calificaciones_2026.json

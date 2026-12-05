@@ -113,6 +113,16 @@ on conflict (id) do nothing;
 -- FUNCIONES RPC DE SEGURIDAD DEFINER
 -- ==============================================================================
 
+-- Helper de autorización: solo cuentas autenticadas que no son alumnos
+create or replace function public.is_docente()
+returns boolean
+language sql stable
+as $$
+  select auth.role() = 'authenticated'
+    and coalesce(auth.jwt() -> 'user_metadata' ->> 'rol', '') <> 'alumno'
+    and coalesce(auth.jwt() -> 'user_metadata' ->> 'matricula', '') = '';
+$$;
+
 -- Función 0: Consulta de grupos y avance semanal
 create or replace function public.obtener_grupos()
 returns json
@@ -146,6 +156,10 @@ declare
   v_semana int;
   v_id text;
 begin
+  if not public.is_docente() then
+    return json_build_object('ok', false, 'error', 'No autorizado');
+  end if;
+
   v_id := lower(trim(p_grupo));
   v_semana := greatest(1, least(54, p_semana));
 
@@ -170,7 +184,8 @@ end;
 $$;
 
 grant execute on function public.obtener_grupos() to anon, authenticated;
-grant execute on function public.actualizar_semana_grupo(text, int) to anon, authenticated;
+revoke execute on function public.actualizar_semana_grupo(text, int) from anon;
+grant execute on function public.actualizar_semana_grupo(text, int) to authenticated;
 
 -- Función 1: Login del Alumno (verifica hash bcrypt dentro de Postgres; soporta username, email o matrícula; sin bloqueo de cuenta)
 create or replace function public.login_alumno(p_username text, p_password text)
@@ -218,7 +233,12 @@ language plpgsql security definer set search_path = public, extensions
 as $$
 declare
   v_len int := char_length(p_nueva);
+  v_email text := lower(coalesce(auth.jwt() ->> 'email', ''));
 begin
+  if auth.role() <> 'authenticated' then
+    return json_build_object('ok', false, 'error', 'No autorizado');
+  end if;
+
   if v_len < 8 then
     return json_build_object('ok', false, 'error', 'La nueva contraseña debe tener mínimo 8 caracteres');
   end if;
@@ -226,7 +246,8 @@ begin
   update public.alumnos
     set password_hash = extensions.crypt(p_nueva, extensions.gen_salt('bf', 10)),
         debe_cambiar_password = false
-    where id = p_alumno_id;
+    where id = p_alumno_id
+      and (public.is_docente() or lower(coalesce(email, '')) = v_email);
 
   if not found then
     return json_build_object('ok', false, 'error', 'Alumno no encontrado');
@@ -251,6 +272,10 @@ declare
   v_id uuid;
   v_clase text := case when lower(p_clase) in ('sabado', 'sábado') then 'sabado' else 'domingo' end;
 begin
+  if not public.is_docente() then
+    return json_build_object('ok', false, 'error', 'No autorizado');
+  end if;
+
   insert into public.alumnos (
     username,
     nombre_completo,
@@ -291,6 +316,10 @@ as $$
 declare
   v_alumno_id uuid;
 begin
+  if not public.is_docente() then
+    return json_build_object('ok', false, 'error', 'No autorizado');
+  end if;
+
   -- Intentar buscar por UUID si el formato coincide
   if p_identificador ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
     select id into v_alumno_id from public.alumnos where id = p_identificador::uuid;
@@ -367,6 +396,10 @@ declare
   v_alumno_id uuid;
   v_insertados int := 0;
 begin
+  if not public.is_docente() then
+    return json_build_object('ok', false, 'error', 'No autorizado');
+  end if;
+
   for v_fila in select * from jsonb_array_elements(p_filas)
   loop
     select id into v_alumno_id from public.alumnos
@@ -404,36 +437,49 @@ alter table public.alumnos enable row level security;
 alter table public.modulos enable row level security;
 alter table public.calificaciones enable row level security;
 alter table public.sesiones enable row level security;
+alter table public.grupos enable row level security;
+
+-- Grupos: lectura pública, escritura solo docente
+drop policy if exists "Grupos lectura publica" on public.grupos;
+drop policy if exists "Docente gestiona grupos" on public.grupos;
+create policy "Grupos lectura publica" on public.grupos
+  for select using (true);
+create policy "Docente gestiona grupos" on public.grupos
+  for all using (public.is_docente()) with check (public.is_docente());
 
 -- Módulos: lectura pública
 drop policy if exists "Modulos lectura publica" on public.modulos;
 create policy "Modulos lectura publica" on public.modulos
   for select using (true);
 
--- Alumnos: lectura pública para listar en el portal, gestión docente
+-- Alumnos: solo el docente accede directo a la tabla (no exponer password_hash ni emails a anon)
 drop policy if exists "Docente gestiona alumnos" on public.alumnos;
 drop policy if exists "Lectura de alumnos publica" on public.alumnos;
-create policy "Lectura de alumnos publica" on public.alumnos
-  for select using (true);
 create policy "Docente gestiona alumnos" on public.alumnos
-  for all using (auth.role() = 'authenticated');
+  for all using (public.is_docente()) with check (public.is_docente());
 
--- Calificaciones: lectura y modificación accesible para el portal
+-- Calificaciones: lectura autenticada, escritura solo docente
 drop policy if exists "Docente gestiona calificaciones" on public.calificaciones;
 drop policy if exists "Lectura de calificaciones" on public.calificaciones;
 create policy "Lectura de calificaciones" on public.calificaciones
-  for select using (true);
+  for select using (auth.role() = 'authenticated');
 create policy "Docente gestiona calificaciones" on public.calificaciones
-  for all using (true);
+  for all using (public.is_docente()) with check (public.is_docente());
 
 -- Permisos de ejecución de las RPCs
 grant execute on function public.login_alumno(text, text) to anon, authenticated;
-grant execute on function public.cambiar_password(uuid, text) to anon, authenticated;
-grant execute on function public.guardar_calificacion_alumno(text, smallint, numeric) to anon, authenticated;
-grant execute on function public.obtener_alumnos() to anon, authenticated;
-grant execute on function public.obtener_calificaciones() to anon, authenticated;
-grant execute on function public.crear_alumno(text, text, text, text, text) to anon, authenticated;
-grant execute on function public.upsert_calificaciones_batch(jsonb) to anon, authenticated;
+revoke execute on function public.cambiar_password(uuid, text) from anon;
+revoke execute on function public.guardar_calificacion_alumno(text, smallint, numeric) from anon;
+revoke execute on function public.obtener_alumnos() from anon;
+revoke execute on function public.obtener_calificaciones() from anon;
+revoke execute on function public.crear_alumno(text, text, text, text, text) from anon;
+revoke execute on function public.upsert_calificaciones_batch(jsonb) from anon;
+grant execute on function public.cambiar_password(uuid, text) to authenticated;
+grant execute on function public.guardar_calificacion_alumno(text, smallint, numeric) to authenticated;
+grant execute on function public.obtener_alumnos() to authenticated;
+grant execute on function public.obtener_calificaciones() to authenticated;
+grant execute on function public.crear_alumno(text, text, text, text, text) to authenticated;
+grant execute on function public.upsert_calificaciones_batch(jsonb) to authenticated;
 
 -- ==============================================================================
 -- INSERCIÓN INICIAL: GRUPO SÁBADO (11 ALUMNOS, INCLUYE 1 DE PRUEBA)
@@ -492,7 +538,8 @@ drop policy if exists "Lectura publica de tareas" on public.tareas;
 create policy "Lectura publica de tareas" on public.tareas for select using (true);
 
 drop policy if exists "Modificacion total de tareas" on public.tareas;
-create policy "Modificacion total de tareas" on public.tareas for all using (true) with check (true);
+create policy "Modificacion total de tareas" on public.tareas
+  for all using (public.is_docente()) with check (public.is_docente());
 
 create or replace function public.obtener_tareas()
 returns table (
@@ -523,6 +570,10 @@ declare
   v_grupo text;
   v_semana int;
 begin
+  if not public.is_docente() then
+    return json_build_object('ok', false, 'error', 'No autorizado');
+  end if;
+
   v_grupo := lower(trim(p_grupo));
   v_semana := greatest(1, least(54, p_semana));
   v_id := v_grupo || '-' || v_semana;
@@ -547,6 +598,10 @@ returns json language plpgsql security definer as $$
 declare
   v_id text;
 begin
+  if not public.is_docente() then
+    return json_build_object('ok', false, 'error', 'No autorizado');
+  end if;
+
   v_id := lower(trim(p_grupo)) || '-' || p_semana;
   delete from public.tareas where id = v_id;
   return json_build_object('ok', true, 'deleted_id', v_id);
@@ -554,5 +609,7 @@ end;
 $$;
 
 grant execute on function public.obtener_tareas() to anon, authenticated;
-grant execute on function public.guardar_tarea(text, int, text, text, text) to anon, authenticated;
-grant execute on function public.eliminar_tarea(text, int) to anon, authenticated;
+revoke execute on function public.guardar_tarea(text, int, text, text, text) from anon;
+revoke execute on function public.eliminar_tarea(text, int) from anon;
+grant execute on function public.guardar_tarea(text, int, text, text, text) to authenticated;
+grant execute on function public.eliminar_tarea(text, int) to authenticated;

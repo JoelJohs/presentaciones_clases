@@ -53,5 +53,12 @@ objectives:
 - **Sin ponderación de asistencia:** La asistencia NO se califica ni tiene ponderación porcentual (0% de validez).
 - La calificación se basa al 100% en el desempeño demostrable del estudiante: proyectos prácticos, retos en clase, tareas y exámenes.
 
-### Skill de Referencia
-Para consultar la guía detallada, checklist y plantilla completa, activa la skill: `skills/crear-clase/SKILL.md`.
+## Flujo de Trabajo para Frontend / UI (Modern Web Guidance)
+Antes de implementar o modificar cualquier componente HTML, CSS o JS de cliente (modales, popovers, tablas, modo oscuro, animaciones, formularios, accesibilidad, rendimiento):
+1. Consulta primero `modern-web-guidance`: `npx -y modern-web-guidance@latest search "<query>"` y luego `retrieve "<id>"`.
+2. Sigue los patrones modernos y fallbacks recomendados adaptados a Astro, Tailwind CSS v4 y Alpine.js.
+3. Omitir en redacción pura de lecciones MDX, scripts de backend o tooling.
+
+### Skills de Referencia
+- `skills/crear-clase/SKILL.md`: Guía detallada, checklist y plantilla completa de clases.
+- `skills/modern-web-guidance/SKILL.md`: Estándares web modernos (`googlechrome/modern-web-guidance`) para cambios de UI/frontend.

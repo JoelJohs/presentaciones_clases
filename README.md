@@ -110,23 +110,13 @@ Los archivos resultantes se generarán en la carpeta `./dist/` en formato HTML/C
 5. Si una diapositiva o el hardware presentan dificultades, cambia a Continuo; Lectura es el segundo fallback.
 6. Para generar la versión estática ejecuta `npm run build` y compruébala localmente con `npm run preview`.
 
-## Persistencia local
-El progreso y las preferencias del docente:
-* se guardan directamente en el `localStorage` del navegador;
-* son de ámbito local al navegador utilizado;
-* no requieren ni utilizan base de datos remota;
-* no se sincronizan automáticamente entre múltiples dispositivos.
-
-## Alcance definitivo
-
-La plataforma es una herramienta personal del docente para preparar, organizar y presentar clases de informática. No administra cuentas de alumnos, calificaciones, grupos ni datos personales. Backend, autenticación, cuentas y base de datos son decisiones descartadas de alcance, no requisitos pendientes.
-
-## Documentación adicional
-* [GUIA_CONTENIDO.md](GUIA_CONTENIDO.md) — Guía para la creación y edición de lecciones MDX.
+## Persistencia y portal escolar
+* El progreso de lectura y las preferencias de vista se guardan localmente en `localStorage`.
+* El portal escolar (inicio de sesión, avance semanal por grupo, tareas y calificaciones de 11 módulos) se sincroniza con **Supabase** cuando `PUBLIC_SUPABASE_URL` y `PUBLIC_SUPABASE_ANON_KEY` están configuradas.
 
 ## Estado actual
-* **Servidor de desarrollo**: Funciona correctamente.
-* **Pruebas unitarias**: Todas las pruebas actuales se ejecutan y pasan al 100%.
-* **Compilación de producción**: Funcional y genera 16 páginas estáticas sin errores.
-* **Validación estática**: Configurada mediante `npm run check` (`@astrojs/check` y `typescript`).
+* **Servidor de desarrollo**: Funciona con `npm run dev`.
+* **Pruebas unitarias**: Suite en Vitest (`npm test`).
+* **Compilación de producción**: Sitio estático listo para Vercel (`npm run build`).
+* **Validación estática**: `@astrojs/check` y TypeScript (`npm run check`).
 

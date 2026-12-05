@@ -3,7 +3,7 @@ import {
   migrateLegacyProgress,
   runProgressMigration,
   MIGRATION_KEY,
-} from './progress-migration';
+} from '../features/progress/migration';
 
 describe('Progress Migration (src/utils/progress-migration.ts)', () => {
   const initialCompleted = [

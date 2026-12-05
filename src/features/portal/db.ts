@@ -24,34 +24,12 @@ export const SEED_PORTAL_DB: PortalDB = {
   },
   usuarios: [
     { id: 'u_prof', nombre: 'Ing. Joel Josafat Hernández Saucedo', rol: 'profesor' },
-    { id: 'u_sab_01', nombre: 'Erandi Alvarado Morales', rol: 'alumno', grupo: 'sabado', clase: 'sabado', username: 'erandi.alvarado', matricula: 'SAB-01' },
-    { id: 'u_sab_02', nombre: 'Camila Lopez Valdez', rol: 'alumno', grupo: 'sabado', clase: 'sabado', username: 'camila.lopez', matricula: 'SAB-02' },
-    { id: 'u_sab_03', nombre: 'Fernando Alexander Madrigal Saldaña', rol: 'alumno', grupo: 'sabado', clase: 'sabado', username: 'fernando.madrigal', matricula: 'SAB-03' },
-    { id: 'u_sab_04', nombre: 'Helen Judith Moreno Bernal', rol: 'alumno', grupo: 'sabado', clase: 'sabado', username: 'helen.moreno', matricula: 'SAB-04' },
-    { id: 'u_sab_05', nombre: 'Mariana Guadalupe Negrete Aguilera', rol: 'alumno', grupo: 'sabado', clase: 'sabado', username: 'mariana.negrete', matricula: 'SAB-05' },
-    { id: 'u_sab_06', nombre: 'Elizabeth Negrete', rol: 'alumno', grupo: 'sabado', clase: 'sabado', username: 'elizabeth.negrete', matricula: 'SAB-06' },
-    { id: 'u_sab_07', nombre: 'Alejandro Rangel Valdez', rol: 'alumno', grupo: 'sabado', clase: 'sabado', username: 'alejandro.rangel', matricula: 'SAB-07' },
-    { id: 'u_sab_08', nombre: 'Jose Eduardo Soto Zavala', rol: 'alumno', grupo: 'sabado', clase: 'sabado', username: 'jose.soto', matricula: 'SAB-08' },
-    { id: 'u_sab_09', nombre: 'Ana Jazmin Aguilera Alvarado', rol: 'alumno', grupo: 'sabado', clase: 'sabado', username: 'ana.aguilera', matricula: 'SAB-09' },
-    { id: 'u_sab_10', nombre: 'Mateo Urueta Nara', rol: 'alumno', grupo: 'sabado', clase: 'sabado', username: 'mateo.urueta', matricula: 'SAB-10' },
-    { id: 'u_sab_12', nombre: 'Erika Maciel Hernández', rol: 'alumno', grupo: 'sabado', clase: 'sabado', username: 'erika.maciel', matricula: 'SAB-12' },
-    { id: 'u_sab_11', nombre: 'Alumno Prueba (Test)', rol: 'alumno', grupo: 'sabado', clase: 'sabado', username: 'alumno.prueba', matricula: 'SAB-11' },
-    { id: 'u_dom_01', nombre: 'Alumno Prueba Domingo', rol: 'alumno', grupo: 'domingo', clase: 'domingo', username: 'alumno.domingo', email: 'prueba.domingo@example.com', matricula: 'DOM-01' },
+    { id: 'u_sab_01', nombre: 'Alumno Demo Sábado', rol: 'alumno', grupo: 'sabado', clase: 'sabado', username: 'alumno.sabado', matricula: 'SAB-01' },
+    { id: 'u_dom_01', nombre: 'Alumno Demo Domingo', rol: 'alumno', grupo: 'domingo', clase: 'domingo', username: 'alumno.domingo', email: 'prueba.domingo@example.com', matricula: 'DOM-01' },
   ],
   calificaciones: {
     sabado: {
       u_sab_01: {},
-      u_sab_02: {},
-      u_sab_03: {},
-      u_sab_04: {},
-      u_sab_05: {},
-      u_sab_06: {},
-      u_sab_07: {},
-      u_sab_08: {},
-      u_sab_09: {},
-      u_sab_10: {},
-      u_sab_11: {},
-      u_sab_12: { m1: 6.7, m2: 0.0 },
     },
     domingo: {
       u_dom_01: {},
@@ -76,53 +54,10 @@ export const ACCESS_KEYS: Record<string, { rol: 'profesor' | 'alumno'; grupo?: G
   domingo: { rol: 'alumno', grupo: 'domingo', label: 'Grupo Domingo' },
 };
 
+// Solo correos de cuentas demo; los correos reales viven únicamente en Supabase
 export const KNOWN_STUDENT_EMAILS: Record<string, string> = {
-  // Matrículas (clave canónica)
-  'sab-01': 'alvaradoerandi40@gmail.com',
-  'sab-02': 'cecivaldez823@gmail.com',
-  'sab-03': 'alexandermadrigal207@gmail.com',
-  'sab-04': 'mhelenjudith@gmail.com',
-  'sab-05': 'negretemariana448@gmail.com',
-  'sab-07': 'alejandrin1109@gmail.com',
-  'sab-08': 'eduardosotozavala81@gmail.com',
-  'sab-09': 'jazminaguilera2007@gmail.com',
-  'sab-12': 'wuendymaciel12@gmail.com',
   'dom-01': 'prueba.domingo@example.com',
-
-  // Nombres de usuario
-  'erandi.alvarado': 'alvaradoerandi40@gmail.com',
-  'camila.lopez': 'cecivaldez823@gmail.com',
-  'fernando.madrigal': 'alexandermadrigal207@gmail.com',
-  'helen.moreno': 'mhelenjudith@gmail.com',
-  'mariana.negrete': 'negretemariana448@gmail.com',
-  'alejandro.rangel': 'alejandrin1109@gmail.com',
-  'jose.soto': 'eduardosotozavala81@gmail.com',
-  'ana.aguilera': 'jazminaguilera2007@gmail.com',
-  'erika.maciel': 'wuendymaciel12@gmail.com',
   'alumno.domingo': 'prueba.domingo@example.com',
-
-  // UUIDs reales de Supabase
-  'c123eebd-342c-4cb3-a460-147710d80438': 'alvaradoerandi40@gmail.com',
-  '6ac3fb22-a868-43b9-8323-7a4fc4500797': 'cecivaldez823@gmail.com',
-  '47be2400-3ecf-4fea-bf69-1044935b715f': 'alexandermadrigal207@gmail.com',
-  'e57d6aea-3b4c-4d91-93b5-1cbf49cf8e90': 'mhelenjudith@gmail.com',
-  'bd8444dd-ec00-4107-a313-791d45c53f32': 'negretemariana448@gmail.com',
-  'e1e9e091-687f-41c6-87cb-a57b41cfc006': 'alejandrin1109@gmail.com',
-  '715a2dd2-5b3e-4769-8e74-6f7583bb8a89': 'eduardosotozavala81@gmail.com',
-  'bef4170f-2c67-44ed-aca8-ba651d83162b': 'jazminaguilera2007@gmail.com',
-  '7e746df1-6fcd-41f0-a6ae-17175d77a538': 'wuendymaciel12@gmail.com',
-  'c63abbb7-164f-48fa-bc3d-39a7dc712fc9': 'prueba.domingo@example.com',
-
-  // IDs semilla legacy
-  u_sab_01: 'alvaradoerandi40@gmail.com',
-  u_sab_02: 'cecivaldez823@gmail.com',
-  u_sab_03: 'alexandermadrigal207@gmail.com',
-  u_sab_04: 'mhelenjudith@gmail.com',
-  u_sab_05: 'negretemariana448@gmail.com',
-  u_sab_07: 'alejandrin1109@gmail.com',
-  u_sab_08: 'eduardosotozavala81@gmail.com',
-  u_sab_09: 'jazminaguilera2007@gmail.com',
-  u_sab_12: 'wuendymaciel12@gmail.com',
   u_dom_01: 'prueba.domingo@example.com',
 };
 
@@ -254,7 +189,7 @@ export function findStudentByIdentifier(rawKey: string): PortalUser | undefined 
 const LS_DB_KEY = 'cpi_portal_db_v2';
 const LS_SESSION_KEY = 'cpi_portal_session_v1';
 
-let memoryDB: PortalDB = JSON.parse(JSON.stringify(SEED_PORTAL_DB));
+let memoryDB: PortalDB = structuredClone(SEED_PORTAL_DB);
 let memorySession: SessionState = { userId: '' };
 
 let listeners: Array<(db: PortalDB, user: PortalUser | null) => void> = [];

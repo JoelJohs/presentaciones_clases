@@ -8,7 +8,7 @@ import {
   serializeStudyPlanProgress,
   setStudyPlanItem,
   calculateStudyPlanMetrics,
-} from './progress-storage';
+} from '../features/progress/storage';
 
 describe('Progress Storage - Dashboard (progress_completed)', () => {
   it('1. Maneja estado inexistente (null o vacio)', () => {

@@ -43,4 +43,7 @@ Este proyecto es una plataforma interactiva de presentaciones y material de clas
    - No incluir notas privadas ni guías de docente ("muestra al grupo", "agenda").
    - Asegurar que el estudiante pueda completar la sesión de manera autónoma.
 
-Consulta `skills/crear-clase/SKILL.md` para la guía completa y plantillas.
+## Flujo de Trabajo para Frontend / UI (Modern Web Guidance)
+Antes de implementar o modificar HTML, CSS o JS del lado del cliente (modales, popovers, tablas, modo oscuro, animaciones, formularios, accesibilidad, rendimiento), consulta primero `skills/modern-web-guidance/SKILL.md` usando `npx -y modern-web-guidance@latest search "<query>"` y `retrieve "<id>"`.
+
+Consulta `skills/crear-clase/SKILL.md` para la guía completa y plantillas de lecciones.

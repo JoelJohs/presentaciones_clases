@@ -38,20 +38,23 @@ if (!nav || !nav.modules || nav.modules.length === 0) {
     <meta charset="UTF-8" />
     <meta name="description" content="Plataforma de lecciones y material de clases de tecnología e informática." />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     <title>{title} | Plataforma de Estudios</title>
 
     <!-- Script inicial para evitar parpadeos de tema y vista -->
     <script is:inline>
-      if (
-        localStorage.getItem('color-theme') === 'dark' ||
-        (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)
-      ) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
+      try {
+        const storedTheme = localStorage.getItem('color-theme');
+        const metaScheme = document.querySelector('meta[name="color-scheme"]');
+        if (metaScheme) {
+          metaScheme.setAttribute('content', storedTheme === 'dark' || storedTheme === 'light' ? storedTheme : 'light dark');
+        }
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = storedTheme === 'dark' || (!storedTheme && prefersDark);
+        document.documentElement.classList.toggle('dark', isDark);
+      } catch (e) {}
 
       if (localStorage.getItem('sidebar-collapsed') === 'true') {
         document.documentElement.classList.add('sidebar-collapsed');
@@ -142,11 +145,36 @@ if (!nav || !nav.modules || nav.modules.length === 0) {
         localStorage.setItem('sidebar-collapsed', String(document.documentElement.classList.contains('sidebar-collapsed')));
       });
 
-      // 3. Alternador de tema claro / oscuro
+      // 3. Alternador de tema claro / oscuro (sincroniza <meta name="color-scheme"> y permite volver a sistema)
       const themeToggle = document.getElementById('theme-toggle');
+      const applyTheme = (stored: string | null) => {
+        const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = stored === 'dark' || (!stored && systemDark);
+        document.documentElement.classList.toggle('dark', isDark);
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) {
+          meta.setAttribute('content', stored === 'dark' || stored === 'light' ? stored : 'light dark');
+        }
+      };
+
       themeToggle?.addEventListener('click', () => {
-        const isDark = document.documentElement.classList.toggle('dark');
-        localStorage.setItem('color-theme', isDark ? 'dark' : 'light');
+        const systemScheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        const target = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+        try {
+          if (target === systemScheme) {
+            localStorage.removeItem('color-theme');
+            applyTheme(null);
+          } else {
+            localStorage.setItem('color-theme', target);
+            applyTheme(target);
+          }
+        } catch {
+          applyTheme(target);
+        }
+      });
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'color-theme') applyTheme(e.newValue);
       });
 
       // 4. Barra de progreso de lectura (scroll spy)

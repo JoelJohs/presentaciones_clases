@@ -311,44 +311,42 @@ const tocHeadings = headings
         wrapper.appendChild(btn);
       });
 
-      // 3. ScrollSpy para Tabla de Contenidos (TOC)
+      // 3. ScrollSpy para Tabla de Contenidos (CSS scroll-target-group con fallback IntersectionObserver)
       const tocLinks = document.querySelectorAll<HTMLAnchorElement>('#toc-nav a[data-toc-slug]');
       if (tocLinks.length > 0) {
-        const headingElements: HTMLElement[] = [];
-        tocLinks.forEach((link) => {
-          const slug = link.getAttribute('data-toc-slug');
-          if (slug) {
-            const el = document.getElementById(slug);
-            if (el) headingElements.push(el);
-          }
-        });
-
-        function updateActiveTOC() {
-          const scrollPos = window.scrollY + 120;
-          let currentId = '';
-
-          for (const heading of headingElements) {
-            if (heading.offsetTop <= scrollPos) {
-              currentId = heading.id;
-            } else {
-              break;
-            }
-          }
-
+        if (CSS.supports('scroll-target-group: auto')) {
+          const syncAriaCurrent = () => {
+            const currentLink = document.querySelector('#toc-nav a:target-current');
+            tocLinks.forEach((link) => {
+              link.setAttribute('aria-current', link === currentLink ? 'true' : 'false');
+            });
+          };
+          syncAriaCurrent();
+          document.addEventListener('scrollend', syncAriaCurrent);
+        } else {
+          const headingElements: HTMLElement[] = [];
           tocLinks.forEach((link) => {
-            const isCurrent = link.getAttribute('data-toc-slug') === currentId;
-            if (isCurrent) {
-              link.classList.add('text-brand-primary', 'font-medium');
-              link.classList.remove('text-brand-muted/80');
-            } else {
-              link.classList.remove('text-brand-primary', 'font-medium');
-              link.classList.add('text-brand-muted/80');
-            }
+            const slug = link.getAttribute('data-toc-slug');
+            const el = slug ? document.getElementById(slug) : null;
+            if (el) headingElements.push(el);
           });
-        }
 
-        window.addEventListener('scroll', updateActiveTOC, { passive: true });
-        updateActiveTOC();
+          const observer = new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                const activeId = entry.target.id;
+                tocLinks.forEach((link) => {
+                  const isCurrent = link.getAttribute('data-toc-slug') === activeId;
+                  link.classList.toggle('target-current', isCurrent);
+                  link.setAttribute('aria-current', isCurrent ? 'true' : 'false');
+                });
+              }
+            },
+            { rootMargin: '-15% 0px -75% 0px', threshold: 0 }
+          );
+          headingElements.forEach((el) => observer.observe(el));
+        }
       }
     }
 

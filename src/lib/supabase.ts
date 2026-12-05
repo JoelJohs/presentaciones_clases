@@ -6,6 +6,11 @@ import { getPortalDB, findStudentByIdentifier, KNOWN_STUDENT_EMAILS } from '../f
 const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL || '';
 const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
 
+// Escapa valores antes de interpolarlos en filtros PostgREST .or(...)
+export function sanitizePostgrestFilterValue(value: string): string {
+  return value.trim().replace(/[^a-zA-Z0-9._@-]/g, '');
+}
+
 export const isSupabaseConfigured = (): boolean => {
   return Boolean(supabaseUrl && supabaseAnonKey && supabaseUrl.startsWith('http') && !supabaseUrl.includes('tu-proyecto'));
 };
@@ -67,7 +72,14 @@ export async function teacherLogin(email: string, pass: string): Promise<Supabas
     }
   }
 
-  // Fallback local cuando las variables de entorno aún no se han configurado
+  // Fallback local solo en desarrollo cuando Supabase no está configurado
+  if (!import.meta.env.DEV) {
+    return {
+      success: false,
+      error: 'El servicio de autenticación no está disponible.',
+    };
+  }
+
   const isTeacherRole =
     cleanEmail.includes('prof') ||
     cleanEmail.includes('docente') ||
@@ -77,10 +89,9 @@ export async function teacherLogin(email: string, pass: string): Promise<Supabas
   const isValidPass =
     cleanPass === 'profesor' ||
     cleanPass === 'cpi2026' ||
-    cleanPass === 'docente' ||
-    cleanPass.length >= 6;
+    cleanPass === 'docente';
 
-  if (isTeacherRole || isValidPass) {
+  if (isTeacherRole && isValidPass) {
     return {
       success: true,
       user: {
@@ -202,6 +213,7 @@ export async function studentLogin(usernameOrEmail: string, pass: string): Promi
                   grupo: grupo,
                   clase: grupo,
                   username: student?.username || emailToAuth.split('@')[0],
+                  rol: 'alumno',
                   debe_cambiar_password: true,
                 },
               },
@@ -287,9 +299,8 @@ export async function studentLogin(usernameOrEmail: string, pass: string): Promi
     }
   }
 
-  // 3. Respaldo para primer inicio de sesión: si el alumno es reconocido y usó su contraseña provisional
-  // correspondiente a su grupo ('sabcpi' para sábado o 'domcpi' para domingo), permitir acceso y forzar el cambio de contraseña
-  if (student && isProvisionalPass) {
+  // 3. Respaldo offline solo cuando Supabase no está configurado
+  if (!isSupabaseConfigured() && student && isProvisionalPass) {
     return {
       success: true,
       user: {
@@ -354,6 +365,11 @@ export async function changeStudentPassword(alumnoId: string, nuevaPass: string)
     } catch (err: any) {
       console.warn('Error en RPC cambiar_password:', err);
     }
+
+    return {
+      success: false,
+      error: 'No se pudo actualizar la contraseña en el servidor. Intenta de nuevo.',
+    };
   }
 
   return { success: true };
@@ -482,11 +498,13 @@ export async function updateRemoteStudentEmail(matriculaOrUsername: string, emai
   if (!isSupabaseConfigured() || !supabase) return false;
   try {
     const cleanEmail = email.trim().toLowerCase();
-    const cleanId = matriculaOrUsername.trim().toLowerCase();
+    const safeLower = sanitizePostgrestFilterValue(matriculaOrUsername.toLowerCase());
+    const safeRaw = sanitizePostgrestFilterValue(matriculaOrUsername);
+    if (!safeLower) return false;
     const { error } = await supabase
       .from('alumnos')
       .update({ email: cleanEmail })
-      .or(`username.eq.${cleanId},matricula.eq.${matriculaOrUsername.trim()}`);
+      .or(`username.eq.${safeLower},matricula.eq.${safeRaw}`);
     return !error;
   } catch (e) {
     console.warn('Error al actualizar correo en Supabase:', e);
@@ -573,11 +591,15 @@ export async function fetchStudentKardex(alumnoIdOrUsername: string): Promise<St
     let targetId = alumnoIdOrUsername;
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(alumnoIdOrUsername);
     if (!isUuid) {
-      const { data: st } = await supabase
-        .from('alumnos')
-        .select('id')
-        .or(`username.eq.${alumnoIdOrUsername.toLowerCase()},matricula.eq.${alumnoIdOrUsername}`)
-        .maybeSingle();
+      const safeLower = sanitizePostgrestFilterValue(alumnoIdOrUsername.toLowerCase());
+      const safeRaw = sanitizePostgrestFilterValue(alumnoIdOrUsername);
+      const { data: st } = safeLower
+        ? await supabase
+            .from('alumnos')
+            .select('id')
+            .or(`username.eq.${safeLower},matricula.eq.${safeRaw}`)
+            .maybeSingle()
+        : { data: null };
       if (st?.id) {
         targetId = st.id;
       }
@@ -660,11 +682,15 @@ export async function saveRemoteGrade(
     let alumnoId = identifier;
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(identifier);
     if (!isUuid) {
-      const { data: stRow } = await supabase
-        .from('alumnos')
-        .select('id')
-        .or(`username.eq.${identifier.toLowerCase()},matricula.eq.${identifier}`)
-        .maybeSingle();
+      const safeLower = sanitizePostgrestFilterValue(identifier.toLowerCase());
+      const safeRaw = sanitizePostgrestFilterValue(identifier);
+      const { data: stRow } = safeLower
+        ? await supabase
+            .from('alumnos')
+            .select('id')
+            .or(`username.eq.${safeLower},matricula.eq.${safeRaw}`)
+            .maybeSingle()
+        : { data: null };
       if (stRow?.id) alumnoId = stRow.id;
     }
 

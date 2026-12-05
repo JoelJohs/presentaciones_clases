@@ -167,6 +167,7 @@ const nav = getNavigationStructure(lecciones);
 <script>
   import { getPortalDB, getCurrentUser, savePortalDB, type GroupId } from '../features/portal/db';
   import { isSupabaseConfigured, saveRemoteGrade, fetchStudentKardex, fetchStudentsFromSupabase, fetchRemoteGradesForGroup } from '../lib/supabase';
+  import { escapeHtml } from '../utils/security';
 
   let currentTeacherGroup: GroupId = 'sabado';
 
@@ -329,9 +330,9 @@ const nav = getNavigationStructure(lecciones);
               step="0.1"
               data-row="${rIdx}"
               data-col="${cIdx}"
-              data-student="${st.id}"
+              data-student="${escapeHtml(st.id)}"
               data-mod="m${num}"
-              value="${val}"
+              value="${escapeHtml(String(val))}"
               placeholder="—"
               class="grade-input w-11 text-center py-1 rounded border border-brand-border bg-brand-bg text-xs font-mono outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20 transition-all"
             />
@@ -340,10 +341,10 @@ const nav = getNavigationStructure(lecciones);
       }).join('');
 
       return `
-        <tr class="hover:bg-brand-hover-bg/10 transition-colors" data-student-row="${st.id}">
+        <tr class="hover:bg-brand-hover-bg/10 transition-colors" data-student-row="${escapeHtml(st.id)}">
           <td class="py-3 px-4 font-semibold text-brand-text">
-            <div>${st.nombre}</div>
-            <div class="text-[10px] text-brand-muted font-normal">${st.matricula || ''}</div>
+            <div>${escapeHtml(st.nombre)}</div>
+            <div class="text-[10px] text-brand-muted font-normal">${escapeHtml(st.matricula || '')}</div>
           </td>
           ${inputs}
           <td class="row-avg py-3 px-3 text-center font-mono font-bold text-brand-primary">${avg}</td>

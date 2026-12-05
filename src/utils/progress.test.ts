@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { getCompleted, isCompleted, toggle, getPercent, getNextLesson } from './progress';
-import { resetStoreForTesting } from './progress-store';
+import { resetStoreForTesting } from '../features/progress/store';
 
 describe('Progress Helper Utils (src/utils/progress.ts)', () => {
   let storageMap: Record<string, string> = {};

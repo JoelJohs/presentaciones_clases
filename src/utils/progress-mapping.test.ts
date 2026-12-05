@@ -7,7 +7,7 @@ import {
   getStudyPlanIdsForLessonSlug,
   isLessonBackedItem,
   translateLegacyId,
-} from './progress-mapping';
+} from '../features/progress/mapping';
 
 describe('Progress Semantic Mapping (src/utils/progress-mapping.ts)', () => {
   it('1. Obtiene relación semántica por ID estable', () => {

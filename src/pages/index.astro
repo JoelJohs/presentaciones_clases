@@ -496,6 +496,7 @@ const leccionesData = lecciones
         <input
           id="input-new-pass"
           type="password"
+          autocomplete="new-password"
           placeholder="Nueva contraseña"
           required
           minlength="8"
@@ -507,6 +508,7 @@ const leccionesData = lecciones
         <input
           id="input-confirm-pass"
           type="password"
+          autocomplete="new-password"
           placeholder="Confirmar contraseña"
           required
           minlength="8"
@@ -901,7 +903,7 @@ const leccionesData = lecciones
         `;
         taskContainer.classList.remove('hidden');
       } else {
-        taskContainer.innerHTML = '';
+        taskContainer.replaceChildren();
         taskContainer.classList.add('hidden');
       }
     }

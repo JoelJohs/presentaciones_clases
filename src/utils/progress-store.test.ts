@@ -8,8 +8,8 @@ import {
   subscribeToProgress,
   isValidCanonicalLessonSlug,
   resetStoreForTesting,
-} from './progress-store';
-import { getLessonSlugForStudyPlanId, getRelationByStudyPlanId } from './progress-mapping';
+} from '../features/progress/store';
+import { getLessonSlugForStudyPlanId, getRelationByStudyPlanId } from '../features/progress/mapping';
 
 describe('Progress Store (src/utils/progress-store.ts)', () => {
   let mockStorage: Record<string, string> = {};

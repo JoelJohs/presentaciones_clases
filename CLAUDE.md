@@ -79,6 +79,13 @@ import { Icon } from "astro-icon/components";
 ## 1. Concepto <Icon name="lucide:cpu" class="inline w-6 h-6 align-text-bottom text-sky-600" />
 ```
 
+## Flujo de Trabajo para Frontend / UI (Modern Web Guidance)
+Antes de implementar o modificar HTML, CSS o JS de cliente (modales, popovers, tablas, modo oscuro, animaciones, formularios, accesibilidad, rendimiento):
+1. Consulta primero `modern-web-guidance` con `npx -y modern-web-guidance@latest search "<query>"` y recupera las guías relevantes con `retrieve "<id>"`.
+2. Aplica los patrones modernos y fallbacks recomendados adaptándolos a Astro, Tailwind CSS v4 y Alpine.js.
+3. No aplica a redacción pura de lecciones en MDX, backend/Supabase, tests o tooling.
+
 ## Skills Disponibles
 - `skills/crear-clase/SKILL.md`: Guía exhaustiva, checklist y plantilla de clase.
 - `skills/stop-slop/SKILL.md`: Reglas de estilo para evitar prosa artificial de IA.
+- `skills/modern-web-guidance/SKILL.md`: Consulta de estándares y mejores prácticas web modernas (`googlechrome/modern-web-guidance`).

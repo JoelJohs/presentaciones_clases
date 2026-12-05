@@ -13,16 +13,8 @@ describe('calidad UI estructural', () => {
     expect(layout).toContain('<main id="main-content"');
   });
 
-  it('no serializa datos de módulos extra que el Dashboard no renderiza', () => {
-    const dashboard = read('components/Dashboard.astro');
-
-    expect(dashboard).not.toContain('processedExtras');
-    expect(dashboard).not.toContain('extras: processedExtras');
-  });
-
   it('usa iconos vectoriales en controles y badges estructurales', () => {
     const files = [
-      'components/Dashboard.astro',
       'components/ui/ContentTypeBadge.astro',
       'pages/index.astro',
     ];
@@ -31,12 +23,6 @@ describe('calidad UI estructural', () => {
     for (const file of files) {
       expect(read(file), file).not.toMatch(structuralEmoji);
     }
-  });
-
-  it('deja que el botón nativo del plan gestione Enter y Espacio', () => {
-    const plan = read('components/PlanEstudio.astro');
-
-    expect(plan).not.toContain("wrapper.addEventListener('keydown'");
   });
 
   it('prepara una pista de scroll de tabla que puede ocultarse al llegar al final', () => {

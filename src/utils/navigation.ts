@@ -46,7 +46,7 @@ export function getNavigationStructure(entries: any[], currentDate: Date = new D
   const showAll = (typeof process !== 'undefined' && process.env.SHOW_ALL_LESSONS === 'true') ||
                   (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.SHOW_ALL_LESSONS === 'true');
 
-  const sortedEntries = [...entries].sort((a, b) => {
+  const sortedEntries = entries.toSorted((a, b) => {
     const aParts = a.id.split('/');
     const bParts = b.id.split('/');
     const aParent = aParts.slice(0, -1).join('/');

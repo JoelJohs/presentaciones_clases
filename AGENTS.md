@@ -52,9 +52,16 @@ objectives:
 - **Sin ponderación de asistencia:** La asistencia NO se califica ni tiene ponderación porcentual (0% de validez).
 - La evaluación es 100% basada en desempeño técnico y entregables prácticos (proyectos, retos de código, tareas de investigación y exámenes).
 
+## Flujo de Trabajo para Frontend / UI (Modern Web Guidance)
+Antes de implementar o modificar cualquier componente de interfaz, HTML, CSS o JS del lado del cliente (modales, popovers, tablas, modo oscuro, animaciones, formularios, accesibilidad, rendimiento):
+1. Consulta primero `modern-web-guidance`: ejecuta `npx -y modern-web-guidance@latest search "<query>"` (consulta corta en inglés de 2-5 palabras) y luego `npx -y modern-web-guidance@latest retrieve "<id>"`.
+2. Aplica los patrones modernos y fallbacks indicados por la guía (adaptados a Astro, Tailwind CSS v4 y Alpine.js).
+3. No lo ejecutes para redacción pura de lecciones en MDX, scripts de Supabase/backend, pruebas o cambios triviales de tooling.
+
 ## Skills del Proyecto
 - `skills/crear-clase/SKILL.md`: Guía exhaustiva, checklist y plantilla para la creación de clases.
 - `skills/stop-slop/SKILL.md`: Directrices para eliminar patrones y muletillas de IA en la redacción.
+- `skills/modern-web-guidance/SKILL.md`: Flujo obligatorio de consulta de estándares web modernos (`googlechrome/modern-web-guidance`) antes de cambios de HTML/CSS/JS en cliente.
 
 ## Comandos del Proyecto
 - `npm run dev`: Iniciar servidor de desarrollo en local.

@@ -35,6 +35,8 @@ import { Icon } from 'astro-icon/components';
   <!-- Modal Minimalista de Acceso y Gestión de Sesión -->
   <dialog
     id="auth-modal"
+    closedby="any"
+    aria-labelledby="modal-title"
     class="fixed inset-0 m-auto z-50 p-0 rounded-2xl bg-white dark:bg-surface-elevated border border-brand-border shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-xs max-w-sm w-full max-h-[90dvh] overflow-y-auto"
   >
     <div class="p-4 sm:p-5 border-b border-brand-border flex items-center justify-between bg-brand-callout-bg/60">
@@ -185,6 +187,7 @@ import { Icon } from 'astro-icon/components';
             <input
               id="modal-input-new-pass"
               type="password"
+              autocomplete="new-password"
               placeholder="Nueva contraseña"
               minlength="8"
               required
@@ -198,6 +201,7 @@ import { Icon } from 'astro-icon/components';
             <input
               id="modal-input-confirm-pass"
               type="password"
+              autocomplete="new-password"
               placeholder="Confirmar contraseña"
               minlength="8"
               required
@@ -295,9 +299,16 @@ import { Icon } from 'astro-icon/components';
     modal?.showModal();
   });
   btnClose?.addEventListener('click', () => modal?.close());
-  modal?.addEventListener('click', (e) => {
-    if (e.target === modal) modal.close();
-  });
+  // Fallback de light-dismiss solo donde <dialog closedby="any"> aún no existe (ej. Safari)
+  if (modal && !('closedBy' in HTMLDialogElement.prototype)) {
+    const isOutside = (e: PointerEvent) => {
+      const r = modal.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    modal.addEventListener('pointerdown', (e) => { pressedOutside = isOutside(e); });
+    modal.addEventListener('pointerup', (e) => { if (pressedOutside && isOutside(e)) modal.close(); });
+  }
 
   btnHeaderLogout?.addEventListener('click', handleLogout);
   btnModalLogout?.addEventListener('click', handleLogout);
