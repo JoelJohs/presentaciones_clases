@@ -109,7 +109,7 @@ import { Icon } from 'astro-icon/components';
               type="text"
               placeholder="ej. alumno@correo.com, SAB-01 o erandi.alvarado"
               autocomplete="username"
-              class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-sidebar-bg text-xs outline-none focus:border-brand-primary text-brand-text transition-all"
+              class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-sidebar-bg text-xs focus:border-brand-primary text-brand-text transition-all"
               required
             />
           </div>
@@ -122,11 +122,11 @@ import { Icon } from 'astro-icon/components';
               type="password"
               placeholder="Contraseña"
               autocomplete="current-password"
-              class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-sidebar-bg text-xs outline-none focus:border-brand-primary text-brand-text transition-all"
+              class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-sidebar-bg text-xs focus:border-brand-primary text-brand-text transition-all"
               required
             />
           </div>
-          <p id="group-key-error" class="text-[11px] text-rose-500 hidden"></p>
+          <p id="group-key-error" role="alert" class="text-[11px] text-rose-500 hidden"></p>
           <button
             type="submit"
             class="w-full py-2 px-4 rounded-xl bg-brand-primary text-white font-semibold text-xs hover:bg-brand-accent transition-colors"
@@ -146,7 +146,7 @@ import { Icon } from 'astro-icon/components';
               type="email"
               placeholder="Correo"
               autocomplete="email"
-              class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-sidebar-bg text-xs outline-none focus:border-brand-primary text-brand-text transition-all"
+              class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-sidebar-bg text-xs focus:border-brand-primary text-brand-text transition-all"
               required
             />
           </div>
@@ -159,11 +159,11 @@ import { Icon } from 'astro-icon/components';
               type="password"
               placeholder="Contraseña"
               autocomplete="current-password"
-              class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-sidebar-bg text-xs outline-none focus:border-brand-primary text-brand-text transition-all"
+              class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-sidebar-bg text-xs focus:border-brand-primary text-brand-text transition-all"
               required
             />
           </div>
-          <p id="teacher-auth-error" class="text-[11px] text-rose-500 hidden"></p>
+          <p id="teacher-auth-error" role="alert" class="text-[11px] text-rose-500 hidden"></p>
           <button
             type="submit"
             class="w-full py-2 px-4 rounded-xl bg-brand-primary text-white font-semibold text-xs hover:bg-brand-accent transition-colors"
@@ -191,7 +191,7 @@ import { Icon } from 'astro-icon/components';
               placeholder="Nueva contraseña"
               minlength="8"
               required
-              class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-sidebar-bg text-xs outline-none focus:border-brand-primary text-brand-text transition-all"
+              class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-sidebar-bg text-xs focus:border-brand-primary text-brand-text transition-all"
             />
           </div>
           <div>
@@ -205,10 +205,10 @@ import { Icon } from 'astro-icon/components';
               placeholder="Confirmar contraseña"
               minlength="8"
               required
-              class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-sidebar-bg text-xs outline-none focus:border-brand-primary text-brand-text transition-all"
+              class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-sidebar-bg text-xs focus:border-brand-primary text-brand-text transition-all"
             />
           </div>
-          <p id="modal-change-pass-error" class="text-[11px] text-rose-500 hidden"></p>
+          <p id="modal-change-pass-error" role="alert" class="text-[11px] text-rose-500 hidden"></p>
           <button
             type="submit"
             class="w-full py-2 px-4 rounded-xl bg-brand-primary text-white font-semibold text-xs hover:bg-brand-accent transition-colors"

@@ -34,4 +34,22 @@ describe('calidad UI estructural', () => {
     expect(page).toContain("'is-at-end'");
     expect(css).toContain('.prose-table-wrapper.is-at-end::after');
   });
+
+  it('usa patrones web modernos con fallbacks con feature-detection', () => {
+    const css = read('styles/global.css');
+    const layout = read('layouts/Layout.astro');
+    const indexPage = read('pages/index.astro');
+
+    expect(css).toContain('animation-timeline: scroll(root block)');
+    expect(css).toContain('@supports not (scrollbar-color: auto)');
+    expect(css).toContain('transition-behavior: allow-discrete');
+    expect(css).toContain('text-wrap: balance');
+    expect(css).toContain('text-wrap: pretty');
+
+    expect(layout).toContain("CSS.supports('animation-timeline', 'scroll()')");
+    expect(layout).toContain("darkSchemeMedia.addEventListener('change'");
+
+    expect(indexPage).toContain('id="dialog-task-editor"');
+    expect(indexPage).toContain('closedby="any"');
+  });
 });

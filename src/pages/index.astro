@@ -481,12 +481,13 @@ const leccionesData = lecciones
   <!-- Modal para cambio de contraseña obligatorio en 1er login -->
   <dialog
     id="dialog-change-password"
+    aria-labelledby="change-password-title"
     class="fixed inset-0 m-auto z-50 p-0 rounded-2xl bg-white dark:bg-surface-elevated border border-brand-border shadow-2xl backdrop:bg-black/50 max-w-sm w-full max-h-[90dvh] overflow-y-auto"
   >
     <div class="p-5 border-b border-brand-border bg-brand-callout-bg">
       <div class="flex items-center gap-2 text-brand-primary font-bold text-sm">
         <Icon name="lucide:key" class="h-4 w-4" />
-        <span>Primer Inicio de Sesión</span>
+        <span id="change-password-title">Primer Inicio de Sesión</span>
       </div>
       <p class="text-xs text-brand-muted mt-1">Por tu seguridad, establece tu contraseña personal definitiva (mínimo 8 caracteres).</p>
     </div>
@@ -500,7 +501,7 @@ const leccionesData = lecciones
           placeholder="Nueva contraseña"
           required
           minlength="8"
-          class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-bg text-xs outline-none focus:border-brand-primary text-brand-text"
+          class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-bg text-xs focus:border-brand-primary text-brand-text"
         />
       </div>
       <div>
@@ -512,10 +513,10 @@ const leccionesData = lecciones
           placeholder="Confirmar contraseña"
           required
           minlength="8"
-          class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-bg text-xs outline-none focus:border-brand-primary text-brand-text"
+          class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-bg text-xs focus:border-brand-primary text-brand-text"
         />
       </div>
-      <p id="change-pass-error" class="text-xs text-rose-500 hidden"></p>
+      <p id="change-pass-error" role="alert" class="text-xs text-rose-500 hidden"></p>
       <button
         type="submit"
         class="w-full py-2.5 px-4 rounded-xl bg-brand-primary hover:bg-brand-accent text-white font-semibold text-xs transition-colors"
@@ -528,14 +529,16 @@ const leccionesData = lecciones
   <!-- Modal para que el docente asigne o edite la tarea de la semana -->
   <dialog
     id="dialog-task-editor"
+    closedby="any"
+    aria-labelledby="task-editor-title"
     class="fixed inset-0 m-auto z-50 p-0 rounded-2xl bg-white dark:bg-surface-elevated border border-brand-border shadow-2xl backdrop:bg-black/50 max-w-lg w-full max-h-[90dvh] overflow-y-auto"
   >
     <div class="p-5 border-b border-brand-border bg-brand-callout-bg flex items-center justify-between">
       <div class="flex items-center gap-2 text-brand-primary font-bold text-sm">
         <Icon name="lucide:book-open" class="h-4 w-4" />
-        <span>Tarea de la Semana (Investigación Teórica)</span>
+        <span id="task-editor-title">Tarea de la Semana (Investigación Teórica)</span>
       </div>
-      <button type="button" id="btn-close-task-modal" class="text-brand-muted hover:text-brand-text">
+      <button type="button" id="btn-close-task-modal" aria-label="Cerrar ventana" class="text-brand-muted hover:text-brand-text">
         <Icon name="lucide:x" class="h-4 w-4" />
       </button>
     </div>
@@ -546,7 +549,7 @@ const leccionesData = lecciones
           <label for="task-input-group" class="font-bold text-brand-text block mb-1">Grupo</label>
           <select
             id="task-input-group"
-            class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-bg text-xs outline-none focus:border-brand-primary text-brand-text"
+            class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-bg text-xs focus:border-brand-primary text-brand-text"
           >
             <option value="sabado">Clase Sábado</option>
             <option value="domingo">Clase Domingo</option>
@@ -561,7 +564,7 @@ const leccionesData = lecciones
             min="1"
             max="54"
             required
-            class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-bg text-xs outline-none focus:border-brand-primary text-brand-text"
+            class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-bg text-xs focus:border-brand-primary text-brand-text"
           />
         </div>
       </div>
@@ -577,7 +580,7 @@ const leccionesData = lecciones
           type="text"
           placeholder="Ej: Investigación: Sistemas de Archivos EXT4 vs NTFS"
           required
-          class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-bg text-xs outline-none focus:border-brand-primary text-brand-text"
+          class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-bg text-xs focus:border-brand-primary text-brand-text"
         />
       </div>
 
@@ -600,7 +603,7 @@ const leccionesData = lecciones
           id="task-input-due"
           type="text"
           placeholder="Ej: Inicio de la próxima sesión (09:00 h)"
-          class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-bg text-xs outline-none focus:border-brand-primary text-brand-text"
+          class="w-full px-3 py-2 rounded-xl border border-brand-border bg-white dark:bg-brand-bg text-xs focus:border-brand-primary text-brand-text"
         />
       </div>
 
@@ -1274,6 +1277,15 @@ const leccionesData = lecciones
 
   btnCloseTask?.addEventListener('click', () => taskModal?.close());
   btnCancelTask?.addEventListener('click', () => taskModal?.close());
+  if (taskModal && !('closedBy' in HTMLDialogElement.prototype)) {
+    taskModal.addEventListener('click', (e) => {
+      if (e.target !== taskModal) return;
+      const r = taskModal.getBoundingClientRect();
+      if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) {
+        taskModal.close();
+      }
+    });
+  }
 
   formTask?.addEventListener('submit', (e) => {
     e.preventDefault();
